@@ -631,6 +631,9 @@ void yield(void) {
     // 現在動いているプロセスを prev，次に動かすプロセスを next として，switch_context() を呼び出す
     struct process *prev = current_proc;
     current_proc = next;
+    printf("yield:before switch_context(): prev->sp=%x, next->sp=%x\n", prev->sp, next->sp);
+    printf("  prev: pid=%d, state=%d, sp=%x, ra=%x\n", prev->pid, prev->state, prev->sp, *(uint32_t *)prev->sp);
+    printf("  next: pid=%d, state=%d, sp=%x, ra=%x\n", next->pid, next->state, next->sp, *(uint32_t *)next->sp);
     switch_context(&prev->sp, &next->sp);
 }
 
@@ -990,10 +993,25 @@ void kernel_main(void) {
 
     idle_proc = create_idle_process();
     idle_proc->pid = 0;
-    current_proc = idle_proc;
 
-    create_process(_binary_shell_bin_start, (size_t) _binary_shell_bin_size);
-    yield();
+    struct process* shell_proc = create_process(_binary_shell_bin_start, (size_t) _binary_shell_bin_size);
+    current_proc = shell_proc;
+
+    // カレントプロセスをシェルとして，yield()を使わず直接シェルへ切り替える
+    // カレントプロセスをアイドルプロセスにして yield() により切り替えると，switch_context()内でアイドルプロセスの ra レジスタが汚染されるため，それを防ぐ
+    uint32_t boot_sp;  // 使い捨て(二度と読み出されない)
+
+    __asm__ __volatile__(
+        "sfence.vma\n"
+        "csrw satp, %[satp]\n"
+        "sfence.vma\n"
+        "csrw sscratch, %[sscratch]\n"
+        :
+        : [satp] "r" (SATP_SV32 | ((uint32_t) shell_proc->page_table / PAGE_SIZE)),
+          [sscratch] "r" ((uint32_t) &shell_proc->stack[sizeof(shell_proc->stack)])
+    );
+    switch_context(&boot_sp, &shell_proc->sp);
+
     PANIC("switched to idle process");
 }
 
