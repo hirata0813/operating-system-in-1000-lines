@@ -195,6 +195,7 @@ void handle_trap(struct trap_frame *f) {
         user_pc += 4;
     } else if (scause == SCAUSE_STI) {
         handle_sti();
+        printf("handle_trap: SCAUSE_STI handled\n");
         user_pc += 4;
     } else {
         PANIC("unexpected trap scause=%x, stval=%x, sepc=%x\n", scause, stval, user_pc);
@@ -206,8 +207,10 @@ void handle_trap(struct trap_frame *f) {
 void handle_sti() {
     // タイマ割込みが発生した場合，処理をして，mtimecmp レジスタを更新
     //uint32_t mtimecmp = READ_CSR(mtimecmp);
-    printf("handle_sti processing.\n");
+    printf("handle_sti processing.\n\n\n");
     set_next_timer_interrupt();
+    yield(); // handle_sti()呼び出し時は，基本的に sepc はアイドルプロセスのどこかを指している．そのため，handle_sti 終了後は，handle_trap() 最後の sret 命令により，アイドルプロセスに戻る．
+             // こうなると，ずっと handle_sti -> アイドル -> handle_sti の呼び出しとなり，shell に戻れなくなるので，最後に yield()する
 }
 
 void handle_syscall(struct trap_frame *f) {
@@ -535,6 +538,7 @@ struct process *create_process(const void *image, size_t image_size) {
 // トラップハンドラ内で wfi を呼び出しても，トラップハンドラ内でのさらなる割り込み発生は無効化されるため，ハンドラ外で wfi を呼び出す必要がある
 void idle_main(void) {
     printf("idle process started.\n");
+    enable_timer_interrupt();
     while (1) {
         __asm__ __volatile__("wfi");  // ここでCPUを休ませる
     }
