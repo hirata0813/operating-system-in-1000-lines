@@ -188,6 +188,7 @@ void handle_trap(struct trap_frame *f) {
     uint32_t scause = READ_CSR(scause);
     uint32_t stval = READ_CSR(stval);
     uint32_t user_pc = READ_CSR(sepc);
+    uint32_t sstatus = READ_CSR(sstatus);
 
     // scause レジスタに，例外の種類が格納される
     if (scause == SCAUSE_ECALL) {
@@ -196,12 +197,12 @@ void handle_trap(struct trap_frame *f) {
     } else if (scause == SCAUSE_STI) {
         handle_sti();
         printf("handle_trap: SCAUSE_STI handled\n");
-        user_pc += 4;
     } else {
         PANIC("unexpected trap scause=%x, stval=%x, sepc=%x\n", scause, stval, user_pc);
     }
 
     WRITE_CSR(sepc, user_pc);
+    WRITE_CSR(sstatus, sstatus);
 }
 
 void handle_sti() {
@@ -225,6 +226,7 @@ void handle_syscall(struct trap_frame *f) {
             // ここの while は，1文字入力されたら break する
             while (1) {
                 // getchar は，文字が入力されようがされまいが即座に返る
+                // このため，文字が入力されるまでは，ここは実質ビジーループになる
                 long ch = getchar();
                 if (ch >= 0) {
                     f->a0 = ch;
@@ -530,6 +532,7 @@ struct process *create_process(const void *image, size_t image_size) {
     proc->state = PROC_RUNNABLE;
     proc->sp = (uint32_t) sp;
     proc->page_table = page_table;
+    printf("create_process: PID %d stack end is 0x%x\n", proc->pid, &proc->stack[sizeof(proc->stack)]);
     return proc;
 }
 
@@ -638,6 +641,7 @@ void yield(void) {
     printf("yield:before switch_context(): prev->sp=%x, next->sp=%x\n", prev->sp, next->sp);
     printf("  prev: pid=%d, state=%d, sp=%x, ra=%x\n", prev->pid, prev->state, prev->sp, *(uint32_t *)prev->sp);
     printf("  next: pid=%d, state=%d, sp=%x, ra=%x\n", next->pid, next->state, next->sp, *(uint32_t *)next->sp);
+    printf("\n\n\n");
     switch_context(&prev->sp, &next->sp);
 }
 
