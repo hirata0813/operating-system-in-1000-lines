@@ -223,18 +223,7 @@ void handle_syscall(struct trap_frame *f) {
             yield();
             PANIC("unreachable"); // exit したプロセスはここには来ない(はず)が，メモリ上には展開されたまま
         case SYS_GETCHAR:
-            // ここの while は，1文字入力されたら break する
-            while (1) {
-                // getchar は，文字が入力されようがされまいが即座に返る
-                // このため，文字が入力されるまでは，ここは実質ビジーループになる
-                long ch = getchar();
-                if (ch >= 0) {
-                    f->a0 = ch;
-                    break;
-                }
-
-                yield();
-            }
+            f->a0 = getchar();
             break;
         case SYS_PUTCHAR:
             putchar(f->a0);
@@ -985,15 +974,11 @@ void kernel_main(void) {
     virtio_blk_init();
     fs_init();
 
-    print_sstatus_reg();
-
     // タイマ割り込みを有効化
-    enable_timer_interrupt();
-
-    print_sstatus_reg();
+    //enable_timer_interrupt();
 
     // mtimecmp レジスタの値を初期化
-    set_next_timer_interrupt();
+    //set_next_timer_interrupt();
 
     //idle_proc = create_process(NULL, 0);
     //idle_proc->pid = 0; // idle

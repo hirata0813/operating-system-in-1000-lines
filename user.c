@@ -12,7 +12,11 @@ void putchar(char ch) {
 }
 
 int getchar(void) {
-    return syscall(SYS_GETCHAR, 0, 0, 0);
+    int ch;
+    // 何かしらの文字が入力されるまで繰り返し getchar syscall を発行する
+    while ((ch = syscall(SYS_GETCHAR, 0, 0, 0)) < 0)
+        ;
+    return ch;
 }
 
 __attribute__((noreturn)) void exit(void) {
