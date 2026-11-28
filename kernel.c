@@ -210,8 +210,6 @@ void handle_sti() {
     //uint32_t mtimecmp = READ_CSR(mtimecmp);
     printf("handle_sti processing.\n\n\n");
     set_next_timer_interrupt();
-    yield(); // handle_sti()呼び出し時は，基本的に sepc はアイドルプロセスのどこかを指している．そのため，handle_sti 終了後は，handle_trap() 最後の sret 命令により，アイドルプロセスに戻る．
-             // こうなると，ずっと handle_sti -> アイドル -> handle_sti の呼び出しとなり，shell に戻れなくなるので，最後に yield()する
 }
 
 void handle_syscall(struct trap_frame *f) {
@@ -530,10 +528,8 @@ struct process *create_process(const void *image, size_t image_size) {
 // トラップハンドラ内で wfi を呼び出しても，トラップハンドラ内でのさらなる割り込み発生は無効化されるため，ハンドラ外で wfi を呼び出す必要がある
 void idle_main(void) {
     printf("idle process started.\n");
-    enable_timer_interrupt();
-    while (1) {
-        __asm__ __volatile__("wfi");  // ここでCPUを休ませる
-    }
+    while (1)
+        ;
 }
 
 // アイドルプロセスの初期化処理を行う．
@@ -627,10 +623,10 @@ void yield(void) {
     // 現在動いているプロセスを prev，次に動かすプロセスを next として，switch_context() を呼び出す
     struct process *prev = current_proc;
     current_proc = next;
-    printf("yield:before switch_context(): prev->sp=%x, next->sp=%x\n", prev->sp, next->sp);
-    printf("  prev: pid=%d, state=%d, sp=%x, ra=%x\n", prev->pid, prev->state, prev->sp, *(uint32_t *)prev->sp);
-    printf("  next: pid=%d, state=%d, sp=%x, ra=%x\n", next->pid, next->state, next->sp, *(uint32_t *)next->sp);
-    printf("\n\n\n");
+    //printf("yield:before switch_context(): prev->sp=%x, next->sp=%x\n", prev->sp, next->sp);
+    //printf("  prev: pid=%d, state=%d, sp=%x, ra=%x\n", prev->pid, prev->state, prev->sp, *(uint32_t *)prev->sp);
+    //printf("  next: pid=%d, state=%d, sp=%x, ra=%x\n", next->pid, next->state, next->sp, *(uint32_t *)next->sp);
+    //printf("\n\n\n");
     switch_context(&prev->sp, &next->sp);
 }
 
@@ -975,14 +971,10 @@ void kernel_main(void) {
     fs_init();
 
     // タイマ割り込みを有効化
-    //enable_timer_interrupt();
+    enable_timer_interrupt();
 
     // mtimecmp レジスタの値を初期化
-    //set_next_timer_interrupt();
-
-    //idle_proc = create_process(NULL, 0);
-    //idle_proc->pid = 0; // idle
-    //current_proc = idle_proc;
+    set_next_timer_interrupt();
 
     idle_proc = create_idle_process();
     idle_proc->pid = 0;
