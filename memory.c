@@ -1,10 +1,6 @@
 #include "kernel.h"
 #include "common.h"
 
-typedef unsigned char uint8_t;
-typedef unsigned int uint32_t;
-typedef uint32_t size_t;
-
 // ページテーブルの所有プロセスを管理する配列
 struct process *page_owners[TOTAL_PAGES];
 

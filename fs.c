@@ -1,9 +1,6 @@
 #include "kernel.h"
 #include "common.h"
 
-extern char __bss[], __bss_end[], __stack_top[]; // リンカスクリプトで定義されているシンボル
-extern char _binary_shell_bin_start[], _binary_shell_bin_size[]; // shell.bin.o に入っているシンボル
-
 // disk[]: ディスクイメージをそのまま展開するための変数
 // files[]: disk[] の中身を構造化して区切った配列
 struct file files[FILES_MAX];
