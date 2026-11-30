@@ -135,6 +135,16 @@ void enable_timer_interrupt();
 void print_sstatus_reg();
 void set_next_timer_interrupt();
 void print_current_time();
+void dump_free_list(void);
+uint32_t paddr_to_index(paddr_t paddr);
+paddr_t alloc_pages(struct process* proc, uint32_t n);
+void free_pages(paddr_t paddr, uint32_t n);
+void map_page(struct process* proc, uint32_t *table1, uint32_t vaddr, paddr_t paddr, uint32_t flags);
+void page_owners_init(void);
+void print_page_owner(int page_index);
+void print_page_owner_by_proc(struct process *proc);
+int num_page(struct process *proc);
+void free_proc_pages(struct process *proc);
 
 // extern 宣言
 extern struct process *current_proc; // 現在実行中のプロセス
