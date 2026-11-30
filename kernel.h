@@ -145,6 +145,7 @@ void print_page_owner(int page_index);
 void print_page_owner_by_proc(struct process *proc);
 int num_page(struct process *proc);
 void free_proc_pages(struct process *proc);
+void read_write_disk(void *buf, unsigned sector, int is_write);
 
 // extern 宣言
 extern struct process *current_proc; // 現在実行中のプロセス
