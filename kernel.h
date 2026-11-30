@@ -131,6 +131,10 @@ void handle_trap(struct trap_frame *f);
 void handle_sti();
 void handle_syscall(struct trap_frame *f);
 struct file *fs_lookup(const char *filename);
+void enable_timer_interrupt();
+void print_sstatus_reg();
+void set_next_timer_interrupt();
+void print_current_time();
 
 // extern 宣言
 extern struct process *current_proc; // 現在実行中のプロセス
