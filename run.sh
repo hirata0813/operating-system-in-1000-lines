@@ -18,7 +18,7 @@ $OBJCOPY -Ibinary -Oelf32-littleriscv shell.bin shell.bin.o # 生バイナリを
 
 # カーネルをビルド
 $CC $CFLAGS -Wl,-Tkernel.ld -Wl,-Map=kernel.map -o kernel.elf \
-    kernel.c sbi.c common.c shell.bin.o
+    kernel.c sbi.c process.c common.c shell.bin.o
 
 (cd disk && tar cf ../disk.tar --format=ustar *.txt)
 
