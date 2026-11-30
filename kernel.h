@@ -126,6 +126,11 @@ struct process *create_process(const void *image, size_t image_size);
 void idle_main(void);
 struct process *create_idle_process(void);
 void yield(void);
+void kernel_entry(void);
+void handle_trap(struct trap_frame *f);
+void handle_sti();
+void handle_syscall(struct trap_frame *f);
+struct file *fs_lookup(const char *filename);
 
 // extern 宣言
 extern struct process *current_proc; // 現在実行中のプロセス
