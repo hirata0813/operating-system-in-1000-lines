@@ -117,6 +117,12 @@ void print_sstatus_reg();
 void idle_main(void);
 struct process *create_idle_process(void);
 
+// extern 宣言
+struct sbiret sbi_call(long arg0, long arg1, long arg2, long arg3, long arg4,
+                       long arg5, long fid, long eid);
+void putchar(char ch);
+long getchar(void);
+
 // ページテーブルの個数(本来は，リンカスクリプト内のシンボル __free_ram，__free_ram_end から計算すべきだが，これらはコンパイル時には値が決まらないため，あえて固定値で計算
 #define TOTAL_PAGES  (64 * 1024 * 1024) / PAGE_SIZE
 
