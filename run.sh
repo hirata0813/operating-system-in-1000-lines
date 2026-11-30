@@ -7,9 +7,13 @@ QEMU=qemu-system-riscv32
 # clangのパス (Ubuntuの場合は CC=clang)
 CC=clang
 
-CFLAGS="-std=c11 -O2 -g3 -Wall -Wextra --target=riscv32-unknown-elf -fuse-ld=lld -fno-stack-protector -ffreestanding -nostdlib"
+CFLAGS="-std=c11 -O2 -g3 -Wall -Wextra --target=riscv32-unknown-elf -fuse-ld=lld -fno-stack-protector -ffreestanding -nostdlib -I."
 
 OBJCOPY=/usr/bin/llvm-objcopy
+
+KSRCS="kernel/kernel.c kernel/sbi.c kernel/trap.c kernel/timer.c \
+       kernel/memory.c kernel/process.c kernel/virtio.c kernel/fs.c \
+       common.c"
 
 # シェルをビルド
 $CC $CFLAGS -Wl,-Tuser.ld -Wl,-Map=shell.map -o shell.elf shell.c user.c common.c # シェルを ELF 形式でビルド
@@ -18,7 +22,7 @@ $OBJCOPY -Ibinary -Oelf32-littleriscv shell.bin shell.bin.o # 生バイナリを
 
 # カーネルをビルド
 $CC $CFLAGS -Wl,-Tkernel.ld -Wl,-Map=kernel.map -o kernel.elf \
-    kernel.c sbi.c process.c trap.c common.c timer.c memory.c virtio.c fs.c shell.bin.o
+    $KSRCS shell.bin.o
 
 (cd disk && tar cf ../disk.tar --format=ustar *.txt)
 
