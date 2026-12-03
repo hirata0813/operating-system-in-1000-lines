@@ -129,8 +129,8 @@ void handle_trap(struct trap_frame *f) {
 void handle_sti() {
     // タイマ割込みが発生した場合，処理をして，mtimecmp レジスタを更新
     //uint32_t mtimecmp = READ_CSR(mtimecmp);
-    printf("handle_sti processing.\n\n\n");
     set_next_timer_interrupt();
+    yield();
 }
 
 void handle_syscall(struct trap_frame *f) {

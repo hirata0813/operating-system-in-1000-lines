@@ -20,9 +20,14 @@ $CC $CFLAGS -Wl,-Tuser.ld -Wl,-Map=shell.map -o shell.elf shell.c user.c common.
 $OBJCOPY --set-section-flags .bss=alloc,contents -O binary shell.elf shell.bin # ELF を生バイナリ(ベースアドレスから実際にメモリに展開される内容)に変換
 $OBJCOPY -Ibinary -Oelf32-littleriscv shell.bin shell.bin.o # 生バイナリを，シンボル付きのオブジェクトファイルに変換．シンボルは C 言語から参照できる
 
+# hello をビルド
+$CC $CFLAGS -Wl,-Tuser.ld -Wl,-Map=hello.map -o hello.elf hello.c user.c common.c
+$OBJCOPY --set-section-flags .bss=alloc,contents -O binary hello.elf hello.bin
+$OBJCOPY -Ibinary -Oelf32-littleriscv hello.bin hello.bin.o
+
 # カーネルをビルド
 $CC $CFLAGS -Wl,-Tkernel.ld -Wl,-Map=kernel.map -o kernel.elf \
-    $KSRCS shell.bin.o
+    $KSRCS shell.bin.o hello.bin.o
 
 (cd disk && tar cf ../disk.tar --format=ustar *.txt)
 

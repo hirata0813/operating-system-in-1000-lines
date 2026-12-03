@@ -167,7 +167,7 @@ extern char __free_ram[], __free_ram_end[];
 #define CPU_FREQ 10000000
 
 // タイマ割り込みの発生頻度
-#define STI_INTERVAL 50000000 // 5s
+#define STI_INTERVAL 10000000 // 5s
 
 // virtio 用の雑多な定義
 #define SECTOR_SIZE       512
