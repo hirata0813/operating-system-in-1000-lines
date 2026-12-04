@@ -3,8 +3,8 @@
 extern char __stack_top[];
 
 // システムコールラッパ
-void time() {
-    syscall(SYS_TIME, 0, 0, 0);
+uint32_t get_time() {
+    return syscall(SYS_GETTIME, 0, 0, 0);
 }
 
 void putchar(char ch) {

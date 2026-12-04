@@ -38,13 +38,23 @@ void set_next_timer_interrupt() {
              0x54494d45);               // eid = 0x54494d45
 }
 
-void print_current_time(){
-    // time レジスタと timeh レジスタを読み，現在のハードウェアタイマを確認
-    uint32_t timeh = READ_CSR(timeh);
-    uint32_t time = READ_CSR(time);
-    printf("timeh: %x, time: %x\n", timeh, time);
-    printf("Total Cycle: %x%x\n", timeh, time);          // 64bit値を16進16桁で表示
-    uint32_t seconds = (uint32_t)(time / CPU_FREQ);  // RV32 で64bit演算しようとすると，error: undefined symbol: __udivdi3 が発生する．timeh は，システム起動後429sまでは0なので，一旦 timeh は0として扱う
-    printf("Total Time (sec): %d\n", seconds);
-}
+#define TICKS_PER_MS (CPU_FREQ / 1000)   // 10000
 
+static uint32_t last_ticks;   // 前回読んだ time(下位32bit)
+static uint32_t ticks_rem;    // ms に満たない端数
+static uint32_t ms_total;     // 積算した ms
+
+// システム起動時からの経過時間を ms 単位で返す
+uint32_t get_time_ms(void) {
+    uint32_t now = READ_CSR(time);
+    uint32_t delta = now - last_ticks;     // ラップしても正しい差分
+    last_ticks = now;
+
+    ms_total += delta / TICKS_PER_MS;
+    ticks_rem += delta % TICKS_PER_MS;
+    if (ticks_rem >= TICKS_PER_MS) {
+        ticks_rem -= TICKS_PER_MS;
+        ms_total++;
+    }
+    return ms_total;
+}

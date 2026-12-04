@@ -23,10 +23,10 @@ void kernel_main(void) {
     fs_init();
 
     // タイマ割り込みを有効化
-    enable_timer_interrupt();
+    //enable_timer_interrupt();
 
     // mtimecmp レジスタの値を初期化
-    set_next_timer_interrupt();
+    //set_next_timer_interrupt();
 
     idle_proc = create_idle_process();
     idle_proc->pid = 0;

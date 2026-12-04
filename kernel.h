@@ -112,7 +112,6 @@ int num_page(struct process *proc);
 uint32_t paddr_to_index(paddr_t paddr);
 void enable_timer_interrupt();
 void set_next_timer_interrupt();
-void print_current_time();
 void print_sstatus_reg();
 void idle_main(void);
 struct process *create_idle_process(void);
@@ -134,7 +133,6 @@ struct file *fs_lookup(const char *filename);
 void enable_timer_interrupt();
 void print_sstatus_reg();
 void set_next_timer_interrupt();
-void print_current_time();
 void dump_free_list(void);
 uint32_t paddr_to_index(paddr_t paddr);
 paddr_t alloc_pages(struct process* proc, uint32_t n);
@@ -146,6 +144,7 @@ void print_page_owner_by_proc(struct process *proc);
 int num_page(struct process *proc);
 void free_proc_pages(struct process *proc);
 void read_write_disk(void *buf, unsigned sector, int is_write);
+uint32_t get_time_ms(void);
 
 // extern 宣言
 extern struct process *current_proc; // 現在実行中のプロセス

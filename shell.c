@@ -32,8 +32,8 @@ prompt:
         }
         else if (strcmp(cmdline, "writefile") == 0)
             writefile("hello.txt", "Hello from shell!\n", 19);
-        else if (strcmp(cmdline, "time") == 0) {
-            time();
+        else if (strcmp(cmdline, "gettime") == 0) {
+            get_time();
         }
         else
             printf("unknown command: %s\n", cmdline);

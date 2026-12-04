@@ -173,8 +173,8 @@ void handle_syscall(struct trap_frame *f) {
             f->a0 = len;
             break;
         }
-        case SYS_TIME:
-            print_current_time();
+        case SYS_GETTIME:
+            f->a0 = get_time_ms();
             break;
         default:
             PANIC("unexpected syscall a3=%x\n", f->a3);
