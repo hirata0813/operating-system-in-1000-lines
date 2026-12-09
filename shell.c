@@ -35,6 +35,9 @@ prompt:
         else if (strcmp(cmdline, "gettime") == 0) {
             get_time();
         }
+        else if (strcmp(cmdline, "uart") == 0) {
+            uart();
+        }
         else
             printf("unknown command: %s\n", cmdline);
     }

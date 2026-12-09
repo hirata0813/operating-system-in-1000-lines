@@ -3,6 +3,10 @@
 extern char __stack_top[];
 
 // システムコールラッパ
+void uart(void) {
+    syscall(SYS_UART, 0, 0, 0);
+}
+
 uint32_t get_time() {
     return syscall(SYS_GETTIME, 0, 0, 0);
 }

@@ -31,6 +31,8 @@ void kernel_main(void) {
     idle_proc = create_idle_process();
     idle_proc->pid = 0;
 
+    // UART デバイスのレジスタを読み書きできるか確認
+
     struct process* shell_proc = create_process(_binary_shell_bin_start, (size_t) _binary_shell_bin_size);
     struct process* hello_proc = create_process(_binary_hello_bin_start, (size_t) _binary_hello_bin_size);
     current_proc = shell_proc;

@@ -113,6 +113,9 @@ struct process *create_process(const void *image, size_t image_size) {
     // virtio ブロックデバイスの MMIO 領域をマッピング
     map_page(proc, page_table, VIRTIO_BLK_PADDR, VIRTIO_BLK_PADDR, PAGE_R | PAGE_W);
 
+    // UART デバイスの MMIO 領域をマッピング
+    map_page(proc, page_table, UART_BASE, UART_BASE, PAGE_R | PAGE_W);
+
     // ページテーブルに，アプリの実行バイナリの仮想->物理の対応を登録する
     // image_size が3ページ分であれば，以下のようになる
     // エントリ1: 仮想 0x1000000 → 物理 0x80265000
@@ -201,6 +204,9 @@ struct process *create_idle_process(void) {
 
     // virtio ブロックデバイスの MMIO 領域をマッピング
     map_page(proc, page_table, VIRTIO_BLK_PADDR, VIRTIO_BLK_PADDR, PAGE_R | PAGE_W);
+
+    // UART デバイスの MMIO 領域をマッピング
+    map_page(proc, page_table, UART_BASE, UART_BASE, PAGE_R | PAGE_W);
 
     // 各フィールドを初期化
     proc->pid = i + 1;
