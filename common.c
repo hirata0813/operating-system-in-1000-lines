@@ -54,6 +54,11 @@ void printf(const char *fmt, ...) {
                 case '%':
                     putchar('%');
                     break;
+                case 'c': {
+                    int c = va_arg(vargs, int);
+                    putchar((char)c);
+                    break;
+                }
                 case 's': {
                     const char *s = va_arg(vargs, const char *);
                     while (*s) {

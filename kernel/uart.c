@@ -15,7 +15,7 @@ void uart(void) {
         }
         // データが届いたら，それを read
         printf("lsr_before = %x\n", *uart_lsr);
-        printf("rbr = %x\n", *uart_rbr);
+        printf("rbr = %c\n", *uart_rbr);
         printf("lsr_after = %x\n", *uart_lsr);
     }
 }
