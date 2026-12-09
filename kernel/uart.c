@@ -6,10 +6,16 @@ void uart(void) {
     // なぜなら，デバイスのレジスタは読むたびに状態が変わりうるから
     // volatile なしだと，コンパイラはコード最適化して，ポインタを別のところで使ってないから，1回アクセスするだけのコードにしちゃう，みたいなことが起こる
     volatile uint8_t *uart_lsr = (volatile uint8_t *)(UART_BASE + 5);
+    volatile uint8_t *uart_rbr = (volatile uint8_t *)(UART_BASE + 0);
+
     while (1) {
-        for (int j = 0; j < 1000000000; j++) {
+        // データが届くまでポーリングし続ける
+        while ((*uart_lsr & 0x01) == 0) {
             ;
         }
-        printf("lsr = %x\n", *uart_lsr);
+        // データが届いたら，それを read
+        printf("lsr_before = %x\n", *uart_lsr);
+        printf("rbr = %x\n", *uart_rbr);
+        printf("lsr_after = %x\n", *uart_lsr);
     }
 }
