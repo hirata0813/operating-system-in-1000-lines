@@ -3,6 +3,10 @@
 extern char __stack_top[];
 
 // システムコールラッパ
+void plic(void) {
+    syscall(SYS_PLIC, 0, 0, 0);
+}
+
 void uart(void) {
     syscall(SYS_UART, 0, 0, 0);
 }

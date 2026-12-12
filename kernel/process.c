@@ -116,6 +116,11 @@ struct process *create_process(const void *image, size_t image_size) {
     // UART デバイスの MMIO 領域をマッピング
     map_page(proc, page_table, UART_BASE, UART_BASE, PAGE_R | PAGE_W);
 
+    // PLIC の MMIO 領域をマッピング
+    map_page(proc, page_table, PLIC_BASE, PLIC_BASE, PAGE_R | PAGE_W);
+    map_page(proc, page_table, PLIC_BASE + 0x00002000, PLIC_BASE + 0x00002000, PAGE_R | PAGE_W);
+    map_page(proc, page_table, PLIC_BASE + 0x00201000, PLIC_BASE + 0x00201000, PAGE_R | PAGE_W);
+
     // ページテーブルに，アプリの実行バイナリの仮想->物理の対応を登録する
     // image_size が3ページ分であれば，以下のようになる
     // エントリ1: 仮想 0x1000000 → 物理 0x80265000
@@ -207,6 +212,11 @@ struct process *create_idle_process(void) {
 
     // UART デバイスの MMIO 領域をマッピング
     map_page(proc, page_table, UART_BASE, UART_BASE, PAGE_R | PAGE_W);
+
+    // PLIC の MMIO 領域をマッピング
+    map_page(proc, page_table, PLIC_BASE, PLIC_BASE, PAGE_R | PAGE_W);
+    map_page(proc, page_table, PLIC_BASE + 0x00002000, PLIC_BASE + 0x00002000, PAGE_R | PAGE_W);
+    map_page(proc, page_table, PLIC_BASE + 0x00201000, PLIC_BASE + 0x00201000, PAGE_R | PAGE_W);
 
     // 各フィールドを初期化
     proc->pid = i + 1;

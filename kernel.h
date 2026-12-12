@@ -146,6 +146,7 @@ void free_proc_pages(struct process *proc);
 void read_write_disk(void *buf, unsigned sector, int is_write);
 uint32_t get_time_ms(void);
 void uart(void);
+void plic(void);
 
 // extern 宣言
 extern struct process *current_proc; // 現在実行中のプロセス
@@ -172,6 +173,9 @@ extern char __free_ram[], __free_ram_end[];
 // UART 用の定義
 #define UART_BASE 0x10000000
 #define UART_IRQ 10
+
+// PLIC 用の定義
+#define PLIC_BASE 0x0c000000
 
 // virtio 用の雑多な定義
 #define SECTOR_SIZE       512
