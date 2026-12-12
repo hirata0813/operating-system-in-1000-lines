@@ -21,6 +21,7 @@ void kernel_main(void) {
 
     virtio_blk_init();
     fs_init();
+    plic_init();
 
     // タイマ割り込みを有効化
     //enable_timer_interrupt();
