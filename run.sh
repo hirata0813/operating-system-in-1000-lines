@@ -13,7 +13,7 @@ OBJCOPY=/usr/bin/llvm-objcopy
 
 KSRCS="kernel/kernel.c kernel/sbi.c kernel/trap.c kernel/timer.c \
        kernel/memory.c kernel/process.c kernel/virtio.c kernel/fs.c \
-       kernel/uart.c common.c"
+       kernel/uart.c kernel/plic.c common.c"
 
 # シェルをビルド
 $CC $CFLAGS -Wl,-Tuser.ld -Wl,-Map=shell.map -o shell.elf shell.c user.c common.c # シェルを ELF 形式でビルド
