@@ -20,8 +20,12 @@ void plic_init(void) {
     volatile uint32_t *plic_threshold = (volatile uint32_t *)(PLIC_BASE + 0x00201000);
     volatile uint32_t *plic_claim = (volatile uint32_t *)(PLIC_BASE + 0x00201004);
 
-    *plic_uart_priority = 1; // デフォルトで，UART デバイスの priority threshold が7なので，UART からの割り込みは priority 8とする
+    // PLIC では，各 IRQ ごとに，priority と threshold がある
+    // priority > threshold の場合のみ，その IRQ をターゲットへ通せる
+    *plic_uart_priority = 1;
     *plic_threshold = 0;
+
+    // IRQ 10(UART)の割り込みを許可する場合，11bit目を立てる
     *plic_enable = 0x00000800;
 
     printf("plic_uart_priority = %x\n", *plic_uart_priority);
