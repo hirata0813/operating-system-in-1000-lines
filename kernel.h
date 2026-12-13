@@ -146,6 +146,7 @@ void free_proc_pages(struct process *proc);
 void read_write_disk(void *buf, unsigned sector, int is_write);
 uint32_t get_time_ms(void);
 void uart(void);
+void uart_init(void);
 void plic(void);
 void plic_init(void);
 

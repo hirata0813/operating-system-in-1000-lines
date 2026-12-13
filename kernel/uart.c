@@ -19,3 +19,9 @@ void uart(void) {
         printf("lsr_after = %x\n", *uart_lsr);
     }
 }
+
+void uart_init(void) {
+    // IER レジスタに1を書き，割り込み線の状態変化が起こるようにする
+    volatile uint8_t *uart_ier = (volatile uint8_t *)(UART_BASE + 1);
+    *uart_ier = 0x01;
+}

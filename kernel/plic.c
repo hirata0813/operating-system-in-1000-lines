@@ -1,6 +1,8 @@
 #include "kernel.h"
 #include "common.h"
 
+#define SIE_SEIE   (1 << 9)
+
 void plic(void) {
     // PLIC のレジスタは32bit長なので，uint32_tを使う必要がある
     volatile uint32_t *plic_uart_priority = (volatile uint32_t *)(PLIC_BASE + 0x00000028);
@@ -25,8 +27,15 @@ void plic_init(void) {
     *plic_uart_priority = 1;
     *plic_threshold = 0;
 
-    // IRQ 10(UART)の割り込みを許可する場合，11bit目を立てる
-    *plic_enable = 0x00000800;
+    // IRQ 10(UART)の割り込みを許可する場合，10bit目を立てる
+    *plic_enable = 0x00000400;
+
+    // sie レジスタの SEIE ビットをセットして，外部割込を処理できるようにする
+    uint32_t sie = READ_CSR(sie);
+    WRITE_CSR(sie, sie | SIE_SEIE);
+
+    uint32_t sip = READ_CSR(sip);
+    printf("sip reg = %x\n", sip);
 
     printf("plic_uart_priority = %x\n", *plic_uart_priority);
     printf("plic_enable = %x\n", *plic_enable);
