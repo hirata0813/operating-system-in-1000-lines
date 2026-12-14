@@ -1,13 +1,15 @@
 #include "kernel.h"
 #include "common.h"
 
-void uart(void) {
+void uart_handle_unread_message(void) {
     // デバイスのレジスタには，volatile をつけてアクセスする必要がある
     // なぜなら，デバイスのレジスタは読むたびに状態が変わりうるから
     // volatile なしだと，コンパイラはコード最適化して，ポインタを別のところで使ってないから，1回アクセスするだけのコードにしちゃう，みたいなことが起こる
     volatile uint8_t *uart_lsr = (volatile uint8_t *)(UART_BASE + 5);
     volatile uint8_t *uart_rbr = (volatile uint8_t *)(UART_BASE + 0);
 
+    // UART の LSR レジスタは，bit 0 が DR(Data Ready．未読文字があるか否かを表す)を担う
+    // 未読文字がなくなるまで RBR レジスタを読む
     while (*uart_lsr & 0x01) {
         char c = *uart_rbr;
         printf("rbr = %c\n", c);

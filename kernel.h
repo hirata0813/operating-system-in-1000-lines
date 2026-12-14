@@ -146,9 +146,9 @@ int num_page(struct process *proc);
 void free_proc_pages(struct process *proc);
 void read_write_disk(void *buf, unsigned sector, int is_write);
 uint32_t get_time_ms(void);
-void uart(void);
+void uart_handle_unread_message(void);
 void uart_init(void);
-void plic(void);
+void plic_handle_irq(void);
 void plic_init(void);
 
 // extern 宣言

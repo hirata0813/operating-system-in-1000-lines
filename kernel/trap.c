@@ -130,7 +130,7 @@ void handle_trap(struct trap_frame *f) {
 
 void handle_sei() {
     printf("handle_trap: SCAUSE_SEI handled\n");
-    plic();
+    plic_handle_irq();
 }
 
 void handle_sti() {
@@ -185,10 +185,8 @@ void handle_syscall(struct trap_frame *f) {
             f->a0 = get_time_ms();
             break;
         case SYS_UART:
-            uart();
             break;
         case SYS_PLIC:
-            plic();
             break;
         default:
             PANIC("unexpected syscall a3=%x\n", f->a3);
