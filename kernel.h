@@ -128,6 +128,7 @@ void yield(void);
 void kernel_entry(void);
 void handle_trap(struct trap_frame *f);
 void handle_sti();
+void handle_sei();
 void handle_syscall(struct trap_frame *f);
 struct file *fs_lookup(const char *filename);
 void enable_timer_interrupt();
@@ -165,6 +166,7 @@ extern char __free_ram[], __free_ram_end[];
 // 例外の識別子(例外ハンドラの実装で利用)
 #define SCAUSE_ECALL 8 // Environment call from U-mode
 #define SCAUSE_STI 0x80000005 // Supervisor Timer Interrupt. 識別子の値は，マニュアルの Table4.2 を参照し決定
+#define SCAUSE_SEI 0x80000009 // Supervisor External Interrupt
 
 // CPU 周波数
 #define CPU_FREQ 10000000

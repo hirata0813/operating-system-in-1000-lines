@@ -4,15 +4,16 @@
 #define SIE_SEIE   (1 << 9)
 
 void plic(void) {
-    // PLIC のレジスタは32bit長なので，uint32_tを使う必要がある
-    volatile uint32_t *plic_uart_priority = (volatile uint32_t *)(PLIC_BASE + 0x00000028);
-    volatile uint32_t *plic_enable = (volatile uint32_t *)(PLIC_BASE + 0x00002080);
-    volatile uint32_t *plic_threshold = (volatile uint32_t *)(PLIC_BASE + 0x00201000);
+    // 外部割り込みを処理する場合，claim レジスタから，割り込み ID を教えてもらう
     volatile uint32_t *plic_claim = (volatile uint32_t *)(PLIC_BASE + 0x00201004);
-
-    printf("plic_uart_priority = %x\n", *plic_uart_priority);
-    printf("plic_enable = %x\n", *plic_enable);
-    printf("plic_threshold = %x\n", *plic_threshold);
+    uint32_t irq = *plic_claim;
+    if (irq == 10) {
+        uart();
+    }else{
+        printf("unknown external interrupt\n");
+    }
+    if(irq)
+        *plic_claim = irq; // complete
 }
 
 void plic_init(void) {

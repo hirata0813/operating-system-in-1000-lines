@@ -118,12 +118,19 @@ void handle_trap(struct trap_frame *f) {
     } else if (scause == SCAUSE_STI) {
         handle_sti();
         printf("handle_trap: SCAUSE_STI handled\n");
+    } else if (scause == SCAUSE_SEI) {
+        handle_sei();
     } else {
         PANIC("unexpected trap scause=%x, stval=%x, sepc=%x\n", scause, stval, user_pc);
     }
 
     WRITE_CSR(sepc, user_pc);
     WRITE_CSR(sstatus, sstatus);
+}
+
+void handle_sei() {
+    printf("handle_trap: SCAUSE_SEI handled\n");
+    plic();
 }
 
 void handle_sti() {
@@ -142,7 +149,8 @@ void handle_syscall(struct trap_frame *f) {
             yield();
             PANIC("unreachable"); // exit したプロセスはここには来ない(はず)が，メモリ上には展開されたまま
         case SYS_GETCHAR:
-            f->a0 = getchar();
+            //f->a0 = getchar();
+            f->a0 = -1;
             break;
         case SYS_PUTCHAR:
             putchar(f->a0);

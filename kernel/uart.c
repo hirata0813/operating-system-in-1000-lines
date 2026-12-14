@@ -8,15 +8,9 @@ void uart(void) {
     volatile uint8_t *uart_lsr = (volatile uint8_t *)(UART_BASE + 5);
     volatile uint8_t *uart_rbr = (volatile uint8_t *)(UART_BASE + 0);
 
-    while (1) {
-        // データが届くまでポーリングし続ける
-        while ((*uart_lsr & 0x01) == 0) {
-            ;
-        }
-        // データが届いたら，それを read
-        printf("lsr_before = %x\n", *uart_lsr);
-        printf("rbr = %c\n", *uart_rbr);
-        printf("lsr_after = %x\n", *uart_lsr);
+    while (*uart_lsr & 0x01) {
+        char c = *uart_rbr;
+        printf("rbr = %c\n", c);
     }
 }
 
