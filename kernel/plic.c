@@ -3,17 +3,27 @@
 
 #define SIE_SEIE   (1 << 9)
 
-void plic(void) {
-    // 外部割り込みを処理する場合，claim レジスタから，割り込み ID を教えてもらう
+#define IRQ_UART   10
+
+void complete(volatile uint32_t *plic_complete, uint32_t irq) {
+    // 外部割込のトラップ処理を終えたら，complete 処理を行う必要がある
+    // complete は，割込処理が終わったことを明示的に PLIC を伝える処理
+    // 具体的には，complete レジスタ(claim レジスタと同様)に irq 番号を書くだけ
+    // これをしないと，該当する IRQ が以降通らなくなる
+    *plic_complete = irq;
+}
+
+void plic_handle_irq(void) {
+    // 外部割り込みを処理する場合，claim レジスタを読んで，割り込み ID を教えてもらう
     volatile uint32_t *plic_claim = (volatile uint32_t *)(PLIC_BASE + 0x00201004);
     uint32_t irq = *plic_claim;
-    if (irq == 10) {
-        uart();
+    if (irq == IRQ_UART) {
+        uart_handle_unread_message();
     }else{
         printf("unknown external interrupt\n");
     }
     if(irq)
-        *plic_claim = irq; // complete
+        complete(plic_claim, irq);
 }
 
 void plic_init(void) {
