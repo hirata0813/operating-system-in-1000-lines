@@ -26,9 +26,12 @@ void putchar(char ch) {
     sbi_call(ch, 0, 0, 0, 0, 0, 0, 1 /* Console Putchar */);
 }
 
-// getchar は1文字読んだら返る
-// 文字が入力されない場合も即座に返る
+// リングバッファにアクセスし，未読文字があればその1文字を返す．何もなければ-1を返す
 long getchar(void) {
-    struct sbiret ret = sbi_call(0, 0, 0, 0, 0, 0, 0, 2);
-    return ret.error;
+    uint8_t ch; // 読んだ値を置く領域を取っておく．uint8_t *ch とすると，このポインタの指す先をちゃんと有効なアドレスにしないといけない
+    if (rb_pop(&uart_buffer, &ch)) {
+        return (long)(ch);
+    } else{
+        return -1;
+    }
 }

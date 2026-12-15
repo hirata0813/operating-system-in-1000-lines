@@ -24,16 +24,12 @@ size_t rb_size(const RingBuffer *rb) {
 void rb_push(RingBuffer *rb, uint8_t data) {
     bool was_full = rb_is_full(rb);
     rb->buf[rb->head] = data;
-    printf("push: rb[%d]=%c\n", rb->head, rb->buf[rb->head]);
     rb->head = (rb->head + 1) % RING_BUF_SIZE;
     // 満杯の状態で追加した場合，tail も1つ進めて，最古のデータを捨てる
     // このようにしないと，最新のデータが最初に pop される
     if (was_full) {
         rb->tail = (rb->tail + 1) % RING_BUF_SIZE;
     }
-    printf("rb_head: %d\n", rb->head);
-    printf("rb_tail: %d\n", rb->tail);
-    printf("rb_size: %d\n", rb_size(rb));
 }
 
 bool rb_pop(RingBuffer *rb, uint8_t *out_data) {
@@ -41,11 +37,7 @@ bool rb_pop(RingBuffer *rb, uint8_t *out_data) {
         return false; /* 空の場合は読み出し失敗 */
     }
     *out_data = rb->buf[rb->tail];
-    printf("pop: rb[%d]=%c\n", rb->tail, rb->buf[rb->tail]);
     rb->tail = (rb->tail + 1) % RING_BUF_SIZE;
-    printf("rb_head: %d\n", rb->head);
-    printf("rb_tail: %d\n", rb->tail);
-    printf("rb_size: %d\n", rb_size(rb));
     return true;
 }
 

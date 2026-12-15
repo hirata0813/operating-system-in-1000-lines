@@ -30,6 +30,8 @@ void kernel_main(void) {
 
     // mtimecmp レジスタの値を初期化
     //set_next_timer_interrupt();
+    printf("sizeof(long)=%d\n", sizeof(long));
+    printf("sizeof(uint32_t)=%d\n", sizeof(uint32_t));
 
     idle_proc = create_idle_process();
     idle_proc->pid = 0;

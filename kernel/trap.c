@@ -129,7 +129,6 @@ void handle_trap(struct trap_frame *f) {
 }
 
 void handle_sei() {
-    printf("handle_trap: SCAUSE_SEI handled\n");
     plic_handle_irq();
 }
 
@@ -149,8 +148,7 @@ void handle_syscall(struct trap_frame *f) {
             yield();
             PANIC("unreachable"); // exit したプロセスはここには来ない(はず)が，メモリ上には展開されたまま
         case SYS_GETCHAR:
-            //f->a0 = getchar();
-            f->a0 = -1;
+            f->a0 = getchar();
             break;
         case SYS_PUTCHAR:
             putchar(f->a0);
