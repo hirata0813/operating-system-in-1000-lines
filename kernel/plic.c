@@ -31,7 +31,6 @@ void plic_init(void) {
     volatile uint32_t *plic_uart_priority = (volatile uint32_t *)(PLIC_BASE + 0x00000028);
     volatile uint32_t *plic_enable = (volatile uint32_t *)(PLIC_BASE + 0x00002080);
     volatile uint32_t *plic_threshold = (volatile uint32_t *)(PLIC_BASE + 0x00201000);
-    volatile uint32_t *plic_claim = (volatile uint32_t *)(PLIC_BASE + 0x00201004);
 
     // PLIC では，各 IRQ ごとに，priority と threshold がある
     // priority > threshold の場合のみ，その IRQ をターゲットへ通せる
