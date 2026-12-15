@@ -23,12 +23,23 @@ void kernel_main(void) {
     fs_init();
     uart_init();
     plic_init();
+    rb_init(&uart_buffer);
 
     // タイマ割り込みを有効化
     //enable_timer_interrupt();
 
     // mtimecmp レジスタの値を初期化
     //set_next_timer_interrupt();
+
+    rb_push(&uart_buffer, 10);
+    rb_push(&uart_buffer, 20);
+    rb_push(&uart_buffer, 30);
+    rb_push(&uart_buffer, 40);
+
+    uint8_t val = 0;
+    while (rb_pop(&uart_buffer, &val)) {
+        ;
+    }
 
     idle_proc = create_idle_process();
     idle_proc->pid = 0;

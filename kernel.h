@@ -88,6 +88,16 @@ struct process {
 #define PAGE_U    (1 << 4)   // ユーザーモードでアクセス可能
 #define SSTATUS_SUM  (1 << 18) // sstatus レジスタの SUM ビット．SUM ビットが立っていない場合，S-Mode プログラムは U-Mode のページにアクセスできない
 
+// UART から読み込んだ文字列を保持しておくリングバッファ
+#define RING_BUF_SIZE 4
+
+typedef struct {
+    uint8_t buf[RING_BUF_SIZE];
+    uint32_t head;   /* 次に書き込む位置 */
+    uint32_t tail;   /* 次に読み出す位置 */
+    uint32_t count;  /* 現在の格納数 */
+} RingBuffer;
+
 // ユーザランドのアプリケーションは，必ず0x01000000から展開するようにする
 #define USER_BASE 0x1000000
 
@@ -150,12 +160,18 @@ void uart_handle_unread_message(void);
 void uart_init(void);
 void plic_handle_irq(void);
 void plic_init(void);
+bool rb_pop(RingBuffer *rb, uint8_t *out_data);
+void rb_push(RingBuffer *rb, uint8_t data);
+bool rb_is_full(const RingBuffer *rb);
+bool rb_is_empty(const RingBuffer *rb);
+void rb_init(RingBuffer *rb);
 
 // extern 宣言
 extern struct process *current_proc; // 現在実行中のプロセス
 extern struct process *idle_proc;    // アイドルプロセス
 extern struct process procs[PROCS_MAX];
 extern char __free_ram[], __free_ram_end[];
+extern RingBuffer uart_buffer;
 
 // ページテーブルの個数(本来は，リンカスクリプト内のシンボル __free_ram，__free_ram_end から計算すべきだが，これらはコンパイル時には値が決まらないため，あえて固定値で計算
 #define TOTAL_PAGES  (64 * 1024 * 1024) / PAGE_SIZE
