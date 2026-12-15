@@ -11,8 +11,8 @@ void uart_handle_unread_message(void) {
     // UART の LSR レジスタは，bit 0 が DR(Data Ready．未読文字があるか否かを表す)を担う
     // 未読文字がなくなるまで RBR レジスタを読む
     while (*uart_lsr & 0x01) {
-        char c = *uart_rbr;
-        printf("rbr = %c\n", c);
+        uint8_t ch = *uart_rbr;
+        rb_push(&uart_buffer, ch);
     }
 }
 
