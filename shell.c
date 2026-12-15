@@ -35,12 +35,6 @@ prompt:
         else if (strcmp(cmdline, "gettime") == 0) {
             get_time();
         }
-        else if (strcmp(cmdline, "uart") == 0) {
-            uart();
-        }
-        else if (strcmp(cmdline, "plic") == 0) {
-            plic();
-        }
         else
             printf("unknown command: %s\n", cmdline);
     }

@@ -182,10 +182,6 @@ void handle_syscall(struct trap_frame *f) {
         case SYS_GETTIME:
             f->a0 = get_time_ms();
             break;
-        case SYS_UART:
-            break;
-        case SYS_PLIC:
-            break;
         default:
             PANIC("unexpected syscall a3=%x\n", f->a3);
     }
