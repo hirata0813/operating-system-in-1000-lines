@@ -2,15 +2,9 @@
 #include "common.h"
 
 #define SIE_STIE   (1 << 5)  // sie レジスタの Supervisor Timer Interrupt Enable ビット
-#define SSTATUS_SIE (1 << 1) // sstatus レジスタの Supervisor Interrupt Enable ビット
 
 void enable_timer_interrupt() {
-    // 割り込みを有効化するための設定
-    // 1. sstatus レジスタの SIE ビットをセットして，S-Mode での割り込みを有効化
-    uint32_t sstatus = READ_CSR(sstatus);
-    WRITE_CSR(sstatus, sstatus | SSTATUS_SIE);
-
-    // 2. sie レジスタの STIE ビットをセットして，S-Mode でタイマ割り込みを処理するようにする
+    // sie レジスタの STIE ビットをセットして，S-Mode でタイマ割り込みを処理するようにする
     uint32_t sie = READ_CSR(sie);
     WRITE_CSR(sie, sie | SIE_STIE);
 }
