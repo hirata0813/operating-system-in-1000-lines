@@ -9,18 +9,20 @@ void enable_timer_interrupt() {
     WRITE_CSR(sie, sie | SIE_STIE);
 }
 
-void print_sstatus_reg() {
-    uint32_t sstatus = READ_CSR(sstatus);
-    printf("sstatus reg: %x\n", sstatus);
+// time を 64ビットで読み出す
+// timeh → time → timeh の順に読み，上位が変化していたらやり直す
+static uint64_t read_time64(void) {
+    uint32_t hi1, hi2, lo;
+    do {
+        hi1 = READ_CSR(timeh);
+        lo  = READ_CSR(time);
+        hi2 = READ_CSR(timeh);
+    } while (hi1 != hi2);
+    return ((uint64_t)hi1 << 32) | lo;
 }
 
-void set_next_timer_interrupt() {
-    // time レジスタの値を取得
-    uint32_t timeh = READ_CSR(timeh);
-    uint32_t time  = READ_CSR(time);
-    uint64_t now = ((uint64_t)timeh << 32) | time;
-
-    // 64bitのまま加算(オーバーフローしてもtimeh側へ正しく繰り上がる)
+void set_next_timer_interrupt(void) {
+    uint64_t now  = read_time64();
     uint64_t next = now + STI_INTERVAL;
 
     // mtimecmp レジスタの値を time レジスタの値 + STI_INTERVAL に設定
