@@ -8,6 +8,7 @@ void initialize(Game *game_ptr){
     initialize_player(&game_ptr->player);
     initialize_enemy(&game_ptr->enemy);
     // 弾の初期化
+    game_ptr->state = GAME_STATE_PLAYING;
     set_border(&game_ptr->back);
     draw(game_ptr);
 }
@@ -121,5 +122,16 @@ void draw(Game *game_ptr){
 int main(void){
     Game game;
     initialize(&game);
+    while (game.state == GAME_STATE_PLAYING) {
+        // キー入力の待機
+        if (game.state == GAME_STATE_QUIT) {
+            break;
+        }
+        // 状態更新
+        // 描画
+        // 次のフレーム処理までの時間調整
+    }
+    // ゲーム終了後の処理
+    // ゲームオーバ/クリアそれぞれに対応するメッセージの出力
     return 0;
 }

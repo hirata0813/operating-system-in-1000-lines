@@ -34,12 +34,20 @@ typedef struct {
     char buffer[HEIGHT][WIDTH];
 } Buffer;
 
+typedef enum {
+    GAME_STATE_PLAYING,
+    GAME_STATE_GAME_OVER,
+    GAME_STATE_QUIT, // ユーザによる終了操作
+    GAME_STATE_CLEARED,
+} GameState;
+
 typedef struct {
     Player player;
     Enemy enemy; // TODO: 複数の敵に拡張
     Bullet bullet;
     Buffer front;
     Buffer back;
+    GameState state;
 } Game;
 
 // 初期化用
