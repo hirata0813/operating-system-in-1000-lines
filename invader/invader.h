@@ -1,6 +1,8 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <time.h>
+#include <termios.h>
+#include <unistd.h>
 
 typedef struct {
     int x;
@@ -69,7 +71,7 @@ typedef struct {
 #define FRAME_TIME_NS (1000000000 / FRAME_RATE)
 
 // プロトタイプ宣言
-void initialize(Game *game_ptr);
+void initialize_game(Game *game_ptr);
 void update(Game *game_ptr, char key);
 void draw(Game *game_ptr);
 void write_to_back_buffer(Game *game_ptr);

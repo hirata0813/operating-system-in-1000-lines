@@ -1,6 +1,6 @@
 #include "invader.h"
 
-void initialize(Game *game_ptr){
+void initialize_game(Game *game_ptr){
     game_ptr->player.coord.x = 10;
     clean_back_buffer(&game_ptr->back);
 
@@ -145,23 +145,69 @@ void wait_for_next_frame(const struct timespec *start){
     }
 }
 
+static struct termios original_termios;
+
+// 端末を即時入力モードにする
+int initialize_input(void)
+{
+    struct termios new_termios;
+
+    // 現在の端末設定を保存
+    if (tcgetattr(STDIN_FILENO, &original_termios) == -1) {
+        perror("tcgetattr");
+        return -1;
+    }
+
+    new_termios = original_termios;
+
+    // カノニカルモードとエコーを無効化
+    new_termios.c_lflag &= ~(ICANON | ECHO);
+
+    // 入力がなくても read() がすぐに戻るようにする
+    new_termios.c_cc[VMIN] = 0;
+    new_termios.c_cc[VTIME] = 0;
+
+    // 端末設定を変更
+    if (tcsetattr(STDIN_FILENO, TCSANOW, &new_termios) == -1) {
+        perror("tcsetattr");
+        return -1;
+    }
+
+    return 0;
+}
+
+// 元の端末設定に戻す
+void finalize_input(void)
+{
+    if (tcsetattr(STDIN_FILENO, TCSANOW, &original_termios) == -1) {
+        perror("tcsetattr");
+    }
+}
+
 int main(void){
     Game game;
     struct timespec start;
-    initialize(&game);
+    char key;
+
+    initialize_input();
+    initialize_game(&game);
     while (game.state == GAME_STATE_PLAYING) {
         clock_gettime(CLOCK_MONOTONIC, &start);
         // キー入力の待機
+        ssize_t n = read(STDIN_FILENO, &key, 1);
 
         if (game.state == GAME_STATE_QUIT) {
             break;
         }
         // 状態更新
+        update(&game, key);
         // 描画
+        draw(&game);
  
         wait_for_next_frame(&start);
     }
     // ゲーム終了後の処理
     // ゲームオーバ/クリアそれぞれに対応するメッセージの出力
+    finalize_input();
     return 0;
 }
