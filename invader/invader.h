@@ -60,6 +60,12 @@ typedef struct {
     GameState state;
 } Game;
 
+// そのループ内でのキー入力に関する情報をまとめた構造体
+typedef struct {
+    bool has_input;
+    char key;
+} Input;
+
 // 初期化用
 #define PLAYER_INITIAL_X (WIDTH / 2)
 #define PLAYER_INITIAL_Y (HEIGHT - 2)
@@ -72,7 +78,7 @@ typedef struct {
 
 // プロトタイプ宣言
 void initialize_game(Game *game_ptr);
-void update(Game *game_ptr, char key);
+void update(Game *game_ptr, Input *input);
 void draw(Game *game_ptr);
 void write_to_back_buffer(Game *game_ptr);
 void set_player(Buffer *back, Player *player);
@@ -87,3 +93,5 @@ void initialize_player(Player *player);
 void initialize_enemy(Enemy *enemy);
 long get_elapsed_time_ns(const struct timespec *start, const struct timespec *now);
 void wait_for_next_frame(const struct timespec *start);
+int max_int(int a, int b);
+int min_int(int a, int b);

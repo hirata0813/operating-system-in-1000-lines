@@ -118,10 +118,35 @@ void draw(Game *game_ptr){
     // TODO: スコア，操作方法の描画
 }
 
-void update(Game *game_ptr, char key){
+int max_int(int a, int b) {
+    return (a > b) ? a : b;
+}
+
+int min_int(int a, int b) {
+    return (a < b) ? a : b;
+}
+
+void update(Game *game_ptr, Input *input){
     // 常に行う状態更新
     game_ptr->enemy.coord.y++;
     // キー入力に対する状態更新
+    if (input->has_input) {
+        switch (input->key) {
+            case 'a':
+                game_ptr->player.coord.x = max_int(game_ptr->player.coord.x - 1, 1);
+                break;
+            case 'd':
+                game_ptr->player.coord.x = min_int(game_ptr->player.coord.x + 1, WIDTH - 2);
+                break;
+            case 'q':
+                game_ptr->state = GAME_STATE_QUIT;
+                break;
+            case ' ':
+            default:
+                break;
+        }
+    }
+
     // 条件付きで行う状態更新
 }
 
@@ -184,23 +209,37 @@ void finalize_input(void)
     }
 }
 
+Input get_input(void)
+{
+    Input input = {0};
+
+    ssize_t n = read(STDIN_FILENO, &input.key, 1);
+
+    if (n == 1) {
+        input.has_input = true;
+    }
+
+    return input;
+}
+
 int main(void){
     Game game;
     struct timespec start;
-    char key;
+    Input input;
 
     initialize_input();
     initialize_game(&game);
     while (game.state == GAME_STATE_PLAYING) {
         clock_gettime(CLOCK_MONOTONIC, &start);
         // キー入力の待機
-        ssize_t n = read(STDIN_FILENO, &key, 1);
+        input = get_input();
+
+        // 状態更新
+        update(&game, &input);
 
         if (game.state == GAME_STATE_QUIT) {
             break;
         }
-        // 状態更新
-        update(&game, key);
         // 描画
         draw(&game);
  
