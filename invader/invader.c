@@ -5,7 +5,7 @@ void initialize_game(Game *game_ptr){
     clean_back_buffer(&game_ptr->back);
 
     initialize_player(&game_ptr->player);
-    initialize_enemy(&game_ptr->enemy);
+    initialize_enemy(&game_ptr->enemies);
     // 弾の初期化
     game_ptr->state = GAME_STATE_PLAYING;
     set_border(&game_ptr->back);
@@ -19,11 +19,18 @@ void initialize_player(Player *player){
     player->symbol = PLAYER_SYMBOL;
 }
 
-void initialize_enemy(Enemy *enemy){
-    enemy->coord.x = ENEMY_INITIAL_X;
-    enemy->coord.y = ENEMY_INITIAL_Y;
-    enemy->alive = true;
-    enemy->symbol = ENEMY_SYMBOL;
+void initialize_enemy(EnemyGroup *enemies){
+    enemies->coord.x = ENEMY_INITIAL_X;
+    enemies->coord.y = ENEMY_INITIAL_Y;
+    enemies->col = ENEMY_COL;
+    enemies->row = ENEMY_ROW;
+    enemies->symbol = ENEMY_SYMBOL;
+    enemies->x_direction = DIRECTION_RIGHT;
+    for (int y = 0; y < ENEMY_ROW; y++) {
+        for (int x = 0; x < ENEMY_COL; x++) {
+            enemies->alive[y][x] = true;
+        }
+    }
 }
 
 // バックバッファへのポインタと座標と書き込みたい文字を引数に取り，バックバッファの1要素を更新
@@ -160,16 +167,42 @@ void update_game_state(Game *game_ptr){
     // TODO: ゲームクリアの場合の分岐も入れる
 }
 
-bool game_over(Game *game_ptr){
-    // いずれかの敵のy座標がプレイヤのy座標と一致したらゲームオーバ
-    // TODO: 敵が複数存在するバージョンに対応させる
-    return game_ptr->player.coord.y == game_ptr->enemy.coord.y;
+// いずれかの敵のy座標がプレイヤのy座標と一致したらゲームオーバ
+bool game_over(Game *game_ptr)
+{
+    EnemyGroup *group = &game_ptr->enemies;
+
+    for (int row = 0; row < ENEMY_ROW; row++) {
+        int enemy_y = group->coord.y + row;
+
+        if (enemy_y != game_ptr->player.coord.y) {
+            continue;
+        }
+
+        for (int col = 0; col < ENEMY_COL; col++) {
+            if (group->alive[row][col]) {
+                return true;
+            }
+        }
+    }
+
+    return false;
 }
 
-bool game_clear(Game *game_ptr){
-    // 敵が撃破されていればゲームクリア
-    // TODO: 敵が複数存在するバージョンに対応させる
-    return !game_ptr->enemy.alive;
+// すべての敵が撃破されていればゲームクリア
+bool game_clear(Game *game_ptr)
+{
+    EnemyGroup *group = &game_ptr->enemies;
+
+    for (int row = 0; row < ENEMY_ROW; row++) {
+        for (int col = 0; col < ENEMY_COL; col++) {
+            if (group->alive[row][col]) {
+                return false;
+            }
+        }
+    }
+
+    return true;
 }
 
 long get_elapsed_time_ns(const struct timespec *start, const struct timespec *now) {

@@ -22,14 +22,7 @@ typedef struct {
 typedef enum {
     DIRECTION_LEFT,
     DIRECTION_RIGHT,
-} Direction;
-
-typedef struct {
-    Coord coord;
-    bool alive;
-    char symbol;
-    Direction direction; // TODO: 個々の敵でなく，敵グループ全体を管理する構造体のメンバとする
-} Enemy;
+} X_Direction;
 
 typedef struct {
     Coord coord;
@@ -37,8 +30,13 @@ typedef struct {
     char symbol;
 } Bullet;
 
-#define WIDTH  41
-#define HEIGHT 20
+// 描画領域
+#define WIDTH  41 // 横(x軸)
+#define HEIGHT 20 // 縦(y軸)
+
+// 敵グループの領域
+#define ENEMY_COL  5 // 横(x軸)
+#define ENEMY_ROW  3 // 縦(y軸)
 
 typedef struct {
     char buffer[HEIGHT][WIDTH];
@@ -51,13 +49,24 @@ typedef enum {
     GAME_STATE_CLEARED,
 } GameState;
 
+// 複数の敵が規則的な配置を保ったまま一緒に移動するため，個別の Enemy 構造体は作らない
+typedef struct {
+    Coord coord;
+    int col;
+    int row;
+    char symbol;
+    X_Direction x_direction;
+    bool alive[ENEMY_ROW][ENEMY_COL];
+} EnemyGroup;
+
 typedef struct {
     Player player;
-    Enemy enemy; // TODO: 複数の敵に拡張
+    EnemyGroup enemies;
     Bullet bullet;
     Buffer front;
     Buffer back;
     GameState state;
+    int score;
 } Game;
 
 // そのループ内でのキー入力に関する情報をまとめた構造体
@@ -80,10 +89,11 @@ typedef struct {
 void initialize_game(Game *game_ptr);
 void update(Game *game_ptr, Input *input);
 void update_game_state(Game *game_ptr);
+void update_enemy_position(Game *game_ptr);
 void draw(Game *game_ptr);
 void write_to_back_buffer(Game *game_ptr);
 void set_player(Buffer *back, Player *player);
-void set_enemy(Buffer *back, Enemy *enemy);
+void set_enemy(Buffer *back, EnemyGroup *enemies);
 void set_bullet(Buffer *back, Bullet *bullet);
 void set_border(Buffer *back);
 void clean_back_buffer(Buffer *back);
@@ -91,7 +101,7 @@ void set_back_buffer_char(Buffer *back, int x, int y, char c);
 void copy_back_to_front(Buffer *front, Buffer *back);
 void output_front_buffer(Buffer *front);
 void initialize_player(Player *player);
-void initialize_enemy(Enemy *enemy);
+void initialize_enemy(EnemyGroup *enemies);
 long get_elapsed_time_ns(const struct timespec *start, const struct timespec *now);
 void wait_for_next_frame(const struct timespec *start);
 int max_int(int a, int b);
