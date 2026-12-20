@@ -4,17 +4,39 @@
 
 void initialize(Game *game_ptr){
     game_ptr->player.coord.x = 10;
-    memset(game_ptr->back.buffer, '#', sizeof(game_ptr->back.buffer));
+    memset(game_ptr->back.buffer, ' ', sizeof(game_ptr->back.buffer));
+    set_border(&game_ptr->back);
 }
 
 // バックバッファへのポインタと座標と書き込みたい文字を引数に取り，バックバッファの1要素を更新
-void set_back_buffer_char(Game *game, int x, int y, char c) {
+void set_back_buffer_char(Buffer *back, int x, int y, char c) {
     if (x < 0 || x >= WIDTH ||
         y < 0 || y >= HEIGHT) {
         return;
     }
 
-    game->back.buffer[y][x] = c;
+    back->buffer[y][x] = c;
+}
+
+
+// バックバッファを準備する
+void write_to_back_buffer(Buffer *back){
+    // プレイヤのセット
+    // 敵のセット
+    // 弾のセット
+    set_border(back);
+}
+
+// バックバッファのうち，外枠を担う要素に#をセット
+void set_border(Buffer *back){
+    for (int y = 0; y < HEIGHT; y++) {
+        for (int x = 0; x < WIDTH; x++) {
+            if (x == 0 || x == WIDTH - 1 ||
+                y == 0 || y == HEIGHT - 1) {
+                set_back_buffer_char(back, x, y, '#');
+            }
+        }
+    }
 }
 
 // バックバッファの中身をフロントバッファへコピー
@@ -45,6 +67,8 @@ void draw(Game *game_ptr){
 
     copy_back_to_front(&game_ptr->back, &game_ptr->front);
     output_front_buffer(&game_ptr->front);
+
+    // スコア，操作方法の描画
 }
 
 int main(void){
