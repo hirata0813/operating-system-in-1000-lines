@@ -148,6 +148,28 @@ void update(Game *game_ptr, Input *input){
     }
 
     // 条件付きで行う状態更新
+    // ゲーム状態の更新
+    update_game_state(game_ptr);
+}
+
+void update_game_state(Game *game_ptr){
+    if (game_over(game_ptr)) {
+        game_ptr->state = GAME_STATE_GAME_OVER;
+        return;
+    }
+    // TODO: ゲームクリアの場合の分岐も入れる
+}
+
+bool game_over(Game *game_ptr){
+    // いずれかの敵のy座標がプレイヤのy座標と一致したらゲームオーバ
+    // TODO: 敵が複数存在するバージョンに対応させる
+    return game_ptr->player.coord.y == game_ptr->enemy.coord.y;
+}
+
+bool game_clear(Game *game_ptr){
+    // 敵が撃破されていればゲームクリア
+    // TODO: 敵が複数存在するバージョンに対応させる
+    return !game_ptr->enemy.alive;
 }
 
 long get_elapsed_time_ns(const struct timespec *start, const struct timespec *now) {
@@ -222,6 +244,22 @@ Input get_input(void)
     return input;
 }
 
+void print_ending_message(Game *game_ptr){
+    switch (game_ptr->state) {
+        case GAME_STATE_GAME_OVER: 
+            printf("GAME OVER!!\n");
+            break;
+        case GAME_STATE_CLEARED:
+            printf("GAME CLEAR!!\n"); // TODO: スコアも出す
+            break;
+        case GAME_STATE_QUIT:
+            printf("Quit invader.\n");
+            break;
+        default:
+            break;
+    }
+}
+
 int main(void){
     Game game;
     struct timespec start;
@@ -245,8 +283,8 @@ int main(void){
  
         wait_for_next_frame(&start);
     }
-    // ゲーム終了後の処理
-    // ゲームオーバ/クリアそれぞれに対応するメッセージの出力
+
+    print_ending_message(&game);
     finalize_input();
     return 0;
 }

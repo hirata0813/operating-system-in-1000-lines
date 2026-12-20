@@ -79,6 +79,7 @@ typedef struct {
 // プロトタイプ宣言
 void initialize_game(Game *game_ptr);
 void update(Game *game_ptr, Input *input);
+void update_game_state(Game *game_ptr);
 void draw(Game *game_ptr);
 void write_to_back_buffer(Game *game_ptr);
 void set_player(Buffer *back, Player *player);
@@ -95,3 +96,6 @@ long get_elapsed_time_ns(const struct timespec *start, const struct timespec *no
 void wait_for_next_frame(const struct timespec *start);
 int max_int(int a, int b);
 int min_int(int a, int b);
+bool game_over(Game *game_ptr);
+bool game_clear(Game *game_ptr);
+void print_ending_message(Game *game_ptr);
