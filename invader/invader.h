@@ -35,9 +35,20 @@ typedef struct {
 #define HEIGHT 20 // 縦(y軸)
 
 // 敵グループの領域
-#define ENEMY_WIDTH  5 // 横(x軸)
-#define ENEMY_HEIGHT  3 // 縦(y軸)
+// 実際に敵が何匹ずつ並んでいるか
+#define ENEMY_COL  6 // 横(x軸)
+#define ENEMY_ROW  3 // 縦(y軸)
 
+// 敵同士の間隔
+#define ENEMY_INTERVAL_X 2
+#define ENEMY_INTERVAL_Y 2
+
+// 敵グループの縦横領域
+#define ENEMY_WIDTH \
+    ((ENEMY_COL - 1) * ENEMY_INTERVAL_X + 1)
+
+#define ENEMY_HEIGHT \
+    ((ENEMY_ROW - 1) * ENEMY_INTERVAL_Y + 1)
 typedef struct {
     char buffer[HEIGHT][WIDTH];
 } Buffer;
@@ -52,8 +63,8 @@ typedef enum {
 // 複数の敵が規則的な配置を保ったまま一緒に移動するため，個別の Enemy 構造体は作らない
 typedef struct {
     Coord coord;
-    int width;
-    int height;
+    int col; // 敵の横方向の配置数
+    int row; // 敵の縦方向の配置数
     char symbol;
     X_Direction x_direction;
     bool alive[ENEMY_WIDTH][ENEMY_HEIGHT];
