@@ -22,12 +22,12 @@ void initialize_player(Player *player){
 void initialize_enemy(EnemyGroup *enemies){
     enemies->coord.x = ENEMY_INITIAL_X;
     enemies->coord.y = ENEMY_INITIAL_Y;
-    enemies->col = ENEMY_COL;
-    enemies->row = ENEMY_ROW;
+    enemies->width = ENEMY_WIDTH;
+    enemies->height = ENEMY_HEIGHT;
     enemies->symbol = ENEMY_SYMBOL;
     enemies->x_direction = DIRECTION_RIGHT;
-    for (int y = 0; y < ENEMY_ROW; y++) {
-        for (int x = 0; x < ENEMY_COL; x++) {
+    for (int y = 0; y < ENEMY_HEIGHT; y++) {
+        for (int x = 0; x < ENEMY_WIDTH; x++) {
             enemies->alive[y][x] = true;
         }
     }
@@ -53,16 +53,16 @@ void clean_back_buffer(Buffer *back){
 }
 
 // バックバッファを準備する
-void write_to_back_buffer(Game *game_ptr){
+void write_to_back_buffer(Game *game_ptr)
+{
     clean_back_buffer(&game_ptr->back);
     set_player(&game_ptr->back, &game_ptr->player);
-    if (game_ptr->enemy.alive) {
-        set_enemy(&game_ptr->back, &game_ptr->enemy); // TODO: 複数バージョンに対応させる
-    }
+    set_enemy(&game_ptr->back, &game_ptr->enemies);
+
     if (game_ptr->bullet.exist) {
         set_bullet(&game_ptr->back, &game_ptr->bullet);
     }
-    // 弾のセット
+
     set_border(&game_ptr->back);
 }
 
@@ -72,8 +72,19 @@ void set_player(Buffer *back, Player *player){
 }
 
 // バックバッファに敵要素をセット
-void set_enemy(Buffer *back, Enemy *enemy){
-    set_back_buffer_char(back, enemy->coord.x, enemy->coord.y, enemy->symbol);
+void set_enemy(Buffer *back, EnemyGroup *enemies){
+    for (int height = 0; height < ENEMY_HEIGHT; height++) {
+        for (int width = 0; width < ENEMY_WIDTH; width++) {
+            if (!enemies->alive[height][width]) {
+                continue;
+            }
+
+            int x = enemies->coord.x + width;
+            int y = enemies->coord.y + height;
+
+            set_back_buffer_char(back, x, y, enemies->symbol);
+        }
+    }
 }
 
 // バックバッファに弾要素をセット
@@ -133,9 +144,25 @@ int min_int(int a, int b) {
     return (a < b) ? a : b;
 }
 
+// EnemyGroup 構造体の(x,y)を更新
+void update_enemygroup_position(EnemyGroup *enemies)
+{
+    int right = enemies->coord.x + enemies->width - 1;
+    int left = enemies->coord.x;
+
+    if ((enemies->x_direction == DIRECTION_RIGHT && right >= WIDTH - 2) ||
+        (enemies->x_direction == DIRECTION_LEFT && left <= 1)) {
+        // 進行方向の端に到達した場合
+        enemies->coord.y++;
+        enemies->x_direction *= -1;
+    } else {
+        enemies->coord.x += enemies->x_direction;
+    }
+}
+
 void update(Game *game_ptr, Input *input){
     // 常に行う状態更新
-    game_ptr->enemy.coord.y++;
+    update_enemygroup_position(&game_ptr->enemies);
     // キー入力に対する状態更新
     if (input->has_input) {
         switch (input->key) {
@@ -168,19 +195,18 @@ void update_game_state(Game *game_ptr){
 }
 
 // いずれかの敵のy座標がプレイヤのy座標と一致したらゲームオーバ
-bool game_over(Game *game_ptr)
-{
+bool game_over(Game *game_ptr){
     EnemyGroup *group = &game_ptr->enemies;
 
-    for (int row = 0; row < ENEMY_ROW; row++) {
-        int enemy_y = group->coord.y + row;
+    for (int height = 0; height < ENEMY_HEIGHT; height++) {
+        int enemy_y = group->coord.y + height;
 
         if (enemy_y != game_ptr->player.coord.y) {
             continue;
         }
 
-        for (int col = 0; col < ENEMY_COL; col++) {
-            if (group->alive[row][col]) {
+        for (int width = 0; width < ENEMY_WIDTH; width++) {
+            if (group->alive[height][width]) {
                 return true;
             }
         }
@@ -190,13 +216,12 @@ bool game_over(Game *game_ptr)
 }
 
 // すべての敵が撃破されていればゲームクリア
-bool game_clear(Game *game_ptr)
-{
+bool game_clear(Game *game_ptr){
     EnemyGroup *group = &game_ptr->enemies;
 
-    for (int row = 0; row < ENEMY_ROW; row++) {
-        for (int col = 0; col < ENEMY_COL; col++) {
-            if (group->alive[row][col]) {
+    for (int height = 0; height < ENEMY_HEIGHT; height++) {
+        for (int width = 0; width < ENEMY_WIDTH; width++) {
+            if (group->alive[height][width]) {
                 return false;
             }
         }

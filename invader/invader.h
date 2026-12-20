@@ -20,8 +20,8 @@ typedef struct {
 } Player;
 
 typedef enum {
-    DIRECTION_LEFT,
-    DIRECTION_RIGHT,
+    DIRECTION_LEFT = -1,
+    DIRECTION_RIGHT = 1,
 } X_Direction;
 
 typedef struct {
@@ -35,8 +35,8 @@ typedef struct {
 #define HEIGHT 20 // 縦(y軸)
 
 // 敵グループの領域
-#define ENEMY_COL  5 // 横(x軸)
-#define ENEMY_ROW  3 // 縦(y軸)
+#define ENEMY_WIDTH  5 // 横(x軸)
+#define ENEMY_HEIGHT  3 // 縦(y軸)
 
 typedef struct {
     char buffer[HEIGHT][WIDTH];
@@ -52,11 +52,11 @@ typedef enum {
 // 複数の敵が規則的な配置を保ったまま一緒に移動するため，個別の Enemy 構造体は作らない
 typedef struct {
     Coord coord;
-    int col;
-    int row;
+    int width;
+    int height;
     char symbol;
     X_Direction x_direction;
-    bool alive[ENEMY_ROW][ENEMY_COL];
+    bool alive[ENEMY_WIDTH][ENEMY_HEIGHT];
 } EnemyGroup;
 
 typedef struct {
@@ -89,7 +89,7 @@ typedef struct {
 void initialize_game(Game *game_ptr);
 void update(Game *game_ptr, Input *input);
 void update_game_state(Game *game_ptr);
-void update_enemy_position(Game *game_ptr);
+void update_enemygroup_position(EnemyGroup *enemies);
 void draw(Game *game_ptr);
 void write_to_back_buffer(Game *game_ptr);
 void set_player(Buffer *back, Player *player);
