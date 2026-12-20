@@ -1,5 +1,4 @@
 #include "invader.h"
-#include <stdio.h>
 
 void initialize(Game *game_ptr){
     game_ptr->player.coord.x = 10;
@@ -119,17 +118,48 @@ void draw(Game *game_ptr){
     // TODO: スコア，操作方法の描画
 }
 
+void update(Game *game_ptr, char key){
+    // 常に行う状態更新
+    game_ptr->enemy.coord.y++;
+    // キー入力に対する状態更新
+    // 条件付きで行う状態更新
+}
+
+long get_elapsed_time_ns(const struct timespec *start, const struct timespec *now) {
+    return (now->tv_sec - start->tv_sec) * 1000000000L
+         + (now->tv_nsec - start->tv_nsec);
+}
+
+// 次のフレーム処理までの時間調整(ポーリングで待機)
+void wait_for_next_frame(const struct timespec *start){
+    struct timespec now;
+    long elapsed_ns;
+
+    while (1) {
+        clock_gettime(CLOCK_MONOTONIC, &now);
+        elapsed_ns = get_elapsed_time_ns(start, &now);
+
+        if (elapsed_ns >= FRAME_TIME_NS) {
+            break;
+        }
+    }
+}
+
 int main(void){
     Game game;
+    struct timespec start;
     initialize(&game);
     while (game.state == GAME_STATE_PLAYING) {
+        clock_gettime(CLOCK_MONOTONIC, &start);
         // キー入力の待機
+
         if (game.state == GAME_STATE_QUIT) {
             break;
         }
         // 状態更新
         // 描画
-        // 次のフレーム処理までの時間調整
+ 
+        wait_for_next_frame(&start);
     }
     // ゲーム終了後の処理
     // ゲームオーバ/クリアそれぞれに対応するメッセージの出力
