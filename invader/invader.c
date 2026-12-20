@@ -4,28 +4,47 @@
 
 void initialize(Game *game_ptr){
     game_ptr->player.coord.x = 10;
-    memset(game_ptr->screen.buffer, '#', sizeof(game_ptr->screen.buffer));
+    memset(game_ptr->back.buffer, '#', sizeof(game_ptr->back.buffer));
 }
 
-// 表示用バッファを引数に取り，実際の出力処理を担当
-// TODO: 描画用バッファを引数に取るようにシグネチャ，および内部処理を対応させる
-void draw_screen(const Buffer *screen){
+// バックバッファへのポインタと座標と書き込みたい文字を引数に取り，バックバッファの1要素を更新
+void set_back_buffer_char(Game *game, int x, int y, char c) {
+    if (x < 0 || x >= WIDTH ||
+        y < 0 || y >= HEIGHT) {
+        return;
+    }
+
+    game->back.buffer[y][x] = c;
+}
+
+// バックバッファの中身をフロントバッファへコピー
+void copy_back_to_front(Buffer *back, Buffer *front){
     for (int y = 0; y < HEIGHT; y++) {
         for (int x = 0; x < WIDTH; x++) {
-            putchar(screen->buffer[y][x]);
+            front->buffer[y][x] = back->buffer[y][x];
+        }
+    }
+
+}
+
+// フロントバッファの中身を出力
+void output_front_buffer(Buffer *front){
+    for (int y = 0; y < HEIGHT; y++) {
+        for (int x = 0; x < WIDTH; x++) {
+            putchar(front->buffer[y][x]);
         }
         putchar('\n');
     }
-
     fflush(stdout);
 }
 
-void draw(const Game *game_ptr){
+void draw(Game *game_ptr){
 
-    // 画面の左上にカーソルを移動
-    printf("\033[H");
+    // 画面全体を消してから，カーソルを左上に戻す（clearコマンドと同じ動き）
+    printf ("\033[2J\033[H");
 
-    draw_screen(&game_ptr->screen);
+    copy_back_to_front(&game_ptr->back, &game_ptr->front);
+    output_front_buffer(&game_ptr->front);
 }
 
 int main(void){

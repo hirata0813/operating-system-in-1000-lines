@@ -34,9 +34,13 @@ typedef struct {
     Player player;
     Enemy enemy; // TODO: 複数の敵に拡張
     Bullet bullet;
-    Buffer screen;
+    Buffer front;
+    Buffer back;
 } Game;
 
 // プロトタイプ宣言
 void initialize(Game *game_ptr);
-void draw(const Game *game_ptr);
+void draw(Game *game_ptr);
+void set_back_buffer_char(Game *game, int x, int y, char c);
+void copy_back_to_front(Buffer *front, Buffer *back);
+void output_front_buffer(Buffer *front);
