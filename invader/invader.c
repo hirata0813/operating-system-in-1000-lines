@@ -1,11 +1,29 @@
 #include "invader.h"
-#include <string.h>
 #include <stdio.h>
 
 void initialize(Game *game_ptr){
     game_ptr->player.coord.x = 10;
-    memset(game_ptr->back.buffer, ' ', sizeof(game_ptr->back.buffer));
+    clean_back_buffer(&game_ptr->back);
+
+    initialize_player(&game_ptr->player);
+    initialize_enemy(&game_ptr->enemy);
+    // 弾の初期化
     set_border(&game_ptr->back);
+    draw(game_ptr);
+}
+
+void initialize_player(Player *player){
+    player->coord.x = PLAYER_INITIAL_X;
+    player->coord.y = PLAYER_INITIAL_Y;
+    player->shooting = false;
+    player->symbol = PLAYER_SYMBOL;
+}
+
+void initialize_enemy(Enemy *enemy){
+    enemy->coord.x = ENEMY_INITIAL_X;
+    enemy->coord.y = ENEMY_INITIAL_Y;
+    enemy->alive = true;
+    enemy->symbol = ENEMY_SYMBOL;
 }
 
 // バックバッファへのポインタと座標と書き込みたい文字を引数に取り，バックバッファの1要素を更新
@@ -18,13 +36,42 @@ void set_back_buffer_char(Buffer *back, int x, int y, char c) {
     back->buffer[y][x] = c;
 }
 
+// バックバッファの全要素を' '(空白)にする
+void clean_back_buffer(Buffer *back){
+    for (int y = 0; y < HEIGHT; y++) {
+        for (int x = 0; x < WIDTH; x++) {
+            back->buffer[y][x] = ' ';
+        }
+    }
+}
 
 // バックバッファを準備する
-void write_to_back_buffer(Buffer *back){
-    // プレイヤのセット
-    // 敵のセット
+void write_to_back_buffer(Game *game_ptr){
+    clean_back_buffer(&game_ptr->back);
+    set_player(&game_ptr->back, &game_ptr->player);
+    if (game_ptr->enemy.alive) {
+        set_enemy(&game_ptr->back, &game_ptr->enemy); // TODO: 複数バージョンに対応させる
+    }
+    if (game_ptr->bullet.exist) {
+        set_bullet(&game_ptr->back, &game_ptr->bullet);
+    }
     // 弾のセット
-    set_border(back);
+    set_border(&game_ptr->back);
+}
+
+// バックバッファにプレイヤ要素をセット
+void set_player(Buffer *back, Player *player){
+    set_back_buffer_char(back, player->coord.x, player->coord.y, player->symbol);
+}
+
+// バックバッファに敵要素をセット
+void set_enemy(Buffer *back, Enemy *enemy){
+    set_back_buffer_char(back, enemy->coord.x, enemy->coord.y, enemy->symbol);
+}
+
+// バックバッファに弾要素をセット
+void set_bullet(Buffer *back, Bullet *bullet){
+    set_back_buffer_char(back, bullet->coord.x, bullet->coord.y, bullet->symbol);
 }
 
 // バックバッファのうち，外枠を担う要素に#をセット
@@ -46,7 +93,6 @@ void copy_back_to_front(Buffer *back, Buffer *front){
             front->buffer[y][x] = back->buffer[y][x];
         }
     }
-
 }
 
 // フロントバッファの中身を出力
@@ -65,15 +111,15 @@ void draw(Game *game_ptr){
     // 画面全体を消してから，カーソルを左上に戻す（clearコマンドと同じ動き）
     printf ("\033[2J\033[H");
 
+    write_to_back_buffer(game_ptr);
     copy_back_to_front(&game_ptr->back, &game_ptr->front);
     output_front_buffer(&game_ptr->front);
 
-    // スコア，操作方法の描画
+    // TODO: スコア，操作方法の描画
 }
 
 int main(void){
     Game game;
     initialize(&game);
-    draw(&game);
     return 0;
 }
