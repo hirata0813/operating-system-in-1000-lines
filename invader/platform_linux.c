@@ -57,3 +57,41 @@ int plat_poll_key(void){
     ssize_t n = read(STDIN_FILENO, &key, 1);
     return (n == 1) ? key : -1;
 }
+
+void plat_clear_screen(){
+    // 画面全体を消してから，カーソルを左上に戻す（clearコマンドと同じ動き）
+    printf ("\033[2J\033[H");
+}
+
+// Game 構造体を受け取り，フロントバッファの中身を画面へ表示する
+void plat_draw(Game *game_ptr){
+    for (int y = 0; y < HEIGHT; y++) {
+        for (int x = 0; x < WIDTH; x++) {
+            putchar(game_ptr->front.buffer[y][x]);
+        }
+        putchar('\n');
+    }
+    fflush(stdout);
+}
+
+// Game 構造体のポインタを受け取り，操作方法やスコアを表示する
+void plat_print_other_message(Game *game_ptr){
+    printf("a/d: Move | q: Quit | space: Shot | Score: %d\n", game_ptr->score);
+}
+
+// Game 構造体のポインタを受け取り，ゲーム終了時のメッセージを表示する
+void plat_print_ending_message(Game *game_ptr){
+    switch (game_ptr->state) {
+        case GAME_STATE_GAME_OVER: 
+            printf("GAME OVER!!\n");
+            break;
+        case GAME_STATE_CLEARED:
+            printf("GAME CLEAR!!\n");
+            break;
+        case GAME_STATE_QUIT:
+            printf("Quit invader.\n");
+            break;
+        default:
+            break;
+    }
+}

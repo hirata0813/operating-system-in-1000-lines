@@ -1,5 +1,4 @@
 #include "invader.h"
-#include <stdio.h>
 
 void initialize_game(Game *game_ptr){
     game_ptr->player.coord.x = 10;
@@ -121,30 +120,13 @@ void copy_back_to_front(Buffer *back, Buffer *front){
     }
 }
 
-// フロントバッファの中身を出力
-void output_front_buffer(Buffer *front){
-    for (int y = 0; y < HEIGHT; y++) {
-        for (int x = 0; x < WIDTH; x++) {
-            putchar(front->buffer[y][x]);
-        }
-        putchar('\n');
-    }
-    fflush(stdout);
-}
-
 void draw(Game *game_ptr){
-
-    // 画面全体を消してから，カーソルを左上に戻す（clearコマンドと同じ動き）
-    printf ("\033[2J\033[H");
+    plat_clear_screen();
 
     write_to_back_buffer(game_ptr);
     copy_back_to_front(&game_ptr->back, &game_ptr->front);
-    output_front_buffer(&game_ptr->front);
-    print_other_message(game_ptr);
-}
-
-void print_other_message(Game *game_ptr){
-    printf("a/d: Move | q: Quit | space: Shot | Score: %d\n", game_ptr->score);
+    plat_draw(game_ptr);
+    plat_print_other_message(game_ptr);
 }
 
 int max_int(int a, int b) {
@@ -335,22 +317,6 @@ Input get_input(void){
     return input;
 }
 
-void print_ending_message(Game *game_ptr){
-    switch (game_ptr->state) {
-        case GAME_STATE_GAME_OVER: 
-            printf("GAME OVER!!\n");
-            break;
-        case GAME_STATE_CLEARED:
-            printf("GAME CLEAR!!\n");
-            break;
-        case GAME_STATE_QUIT:
-            printf("Quit invader.\n");
-            break;
-        default:
-            break;
-    }
-}
-
 int main(void){
     Game game;
     Input input;
@@ -375,7 +341,7 @@ int main(void){
         plat_wait_until(start + FRAME_TIME_MS);
     }
 
-    print_ending_message(&game);
+    plat_print_ending_message(&game);
     plat_shutdown();
     return 0;
 }

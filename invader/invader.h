@@ -1,7 +1,5 @@
 #include <stdbool.h>
-#include <stdio.h>
 #include <stdint.h>
-#include "platform_linux.h"
 
 typedef struct {
     int x;
@@ -121,10 +119,20 @@ void output_front_buffer(Buffer *front);
 void initialize_player(Player *player);
 void initialize_enemy(EnemyGroup *enemies);
 void initialize_bullet(Bullet *bullet);
-long get_elapsed_time_ns(const struct timespec *start, const struct timespec *now);
 int max_int(int a, int b);
 int min_int(int a, int b);
 bool game_over(Game *game_ptr);
 bool game_clear(Game *game_ptr);
 void print_ending_message(Game *game_ptr);
 void print_other_message(Game *game_ptr);
+
+
+extern int plat_init(void);
+extern void plat_shutdown(void);
+extern int plat_poll_key(void);
+extern void plat_wait_until(uint32_t t_ms);
+extern uint32_t plat_get_time();
+extern void plat_draw(Game *game_ptr);
+extern void plat_print_ending_message(Game *game_ptr);
+extern void plat_print_other_message(Game *game_ptr);
+extern void plat_clear_screen();
