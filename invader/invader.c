@@ -196,8 +196,14 @@ void update(Game *game_ptr, Input *input){
         update_bullet_position(game_ptr);
     }
 
-    // TODO: 敵に弾が当たったかどうかの判定
-    if (has_bullet_reached_top(game_ptr)) {
+    int hit_row;
+    int hit_col;
+    if (game_ptr->bullet.exist && has_bullet_hit(game_ptr, &hit_row, &hit_col)) {
+        game_ptr->enemies.alive[hit_row][hit_col] = false;
+        game_ptr->bullet.exist = false;
+    }
+
+    if (game_ptr->bullet.exist && has_bullet_reached_top(game_ptr)) {
         game_ptr->bullet.exist = false;
     }
 
@@ -212,29 +218,40 @@ void shot_bullet(Game *game_ptr){
     game_ptr->bullet.exist = true;
 }
 
+// 弾が敵の領域内に存在するか判定
+bool is_bullet_in_enemy_area(Game *game_ptr){
+    int left = game_ptr->enemies.coord.x;
+    int right = left + ENEMY_WIDTH - 1;
+    int top = game_ptr->enemies.coord.y;
+    int bottom = top + ENEMY_HEIGHT - 1;
+
+    return left <= game_ptr->bullet.coord.x && game_ptr->bullet.coord.x <= right &&
+           top <= game_ptr->bullet.coord.y && game_ptr->bullet.coord.y <= bottom;
+}
+
+// 弾の座標に敵が配置されているか判定
+bool is_bullet_on_enemy_position(Game *game_ptr){
+    int dx = game_ptr->bullet.coord.x - game_ptr->enemies.coord.x;
+    int dy = game_ptr->bullet.coord.y - game_ptr->enemies.coord.y;
+
+    return dx % ENEMY_INTERVAL_X == 0 && dy % ENEMY_INTERVAL_Y == 0;
+}
+
 // 現在の弾の座標と一致する敵がいるか確認
-bool has_bullet_hit(Game *game_ptr){
-    // 弾の座標
-    int dx = bullet->coord.x - enemies->coord.x;
-    int dy = bullet->coord.y - enemies->coord.y;
-
-    if (dx < 0 || dy < 0) {
+bool has_bullet_hit(Game *game_ptr, int *hit_row, int *hit_col){
+    if (!is_bullet_in_enemy_area(game_ptr)) {
         return false;
     }
 
-    if (dx % ENEMY_INTERVAL_X != 0 ||
-        dy % ENEMY_INTERVAL_Y != 0) {
+    if (!is_bullet_on_enemy_position(game_ptr)) {
         return false;
     }
 
-    int col = dx / ENEMY_INTERVAL_X;
-    int row = dy / ENEMY_INTERVAL_Y;
+    // 弾と一致する敵の座標を，敵の位置情報(何行目何列目か)に変換
+    int col = (game_ptr->bullet.coord.x - game_ptr->enemies.coord.x) / ENEMY_INTERVAL_X;
+    int row = (game_ptr->bullet.coord.y - game_ptr->enemies.coord.y) / ENEMY_INTERVAL_Y;
 
-    if (col >= enemies->col || row >= enemies->row) {
-        return false;
-    }
-
-    if (!enemies->alive[row][col]) {
+    if (!game_ptr->enemies.alive[row][col]) {
         return false;
     }
 

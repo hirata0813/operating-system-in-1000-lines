@@ -67,7 +67,7 @@ typedef struct {
     int row; // 敵の縦方向の配置数
     char symbol;
     X_Direction x_direction;
-    bool alive[ENEMY_COL][ENEMY_ROW];
+    bool alive[ENEMY_ROW][ENEMY_COL];
 } EnemyGroup;
 
 typedef struct {
@@ -103,7 +103,9 @@ void update_game_state(Game *game_ptr);
 void update_enemygroup_position(EnemyGroup *enemies);
 void shot_bullet(Game *game_ptr);
 void update_bullet_position(Game *game_ptr);
-bool has_bullet_hit(Game *game_ptr);
+bool has_bullet_hit(Game *game_ptr, int *hit_row, int *hit_col);
+bool is_bullet_in_enemy_area(Game *game_ptr);
+bool is_bullet_on_enemy_position(Game *game_ptr);
 bool has_bullet_reached_top(Game *game_ptr);
 void draw(Game *game_ptr);
 void write_to_back_buffer(Game *game_ptr);
