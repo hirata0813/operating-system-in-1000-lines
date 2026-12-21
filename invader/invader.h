@@ -123,10 +123,14 @@ void initialize_player(Player *player);
 void initialize_enemy(EnemyGroup *enemies);
 void initialize_bullet(Bullet *bullet);
 long get_elapsed_time_ns(const struct timespec *start, const struct timespec *now);
-void wait_for_next_frame(const struct timespec *start);
 int max_int(int a, int b);
 int min_int(int a, int b);
 bool game_over(Game *game_ptr);
 bool game_clear(Game *game_ptr);
 void print_ending_message(Game *game_ptr);
 void print_other_message(Game *game_ptr);
+
+extern int plat_init(void);
+extern void plat_shutdown(void);
+extern void wait_for_next_frame(const struct timespec *start);
+extern int plat_poll_key(void);

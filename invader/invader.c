@@ -327,65 +327,14 @@ long get_elapsed_time_ns(const struct timespec *start, const struct timespec *no
          + (now->tv_nsec - start->tv_nsec);
 }
 
-// 次のフレーム処理までの時間調整(ポーリングで待機)
-void wait_for_next_frame(const struct timespec *start){
-    struct timespec now;
-    long elapsed_ns;
-
-    while (1) {
-        clock_gettime(CLOCK_MONOTONIC, &now);
-        elapsed_ns = get_elapsed_time_ns(start, &now);
-
-        if (elapsed_ns >= FRAME_TIME_NS) {
-            break;
-        }
-    }
-}
-
-static struct termios original_termios;
-
-// 端末を即時入力モードにする
-int initialize_input(void){
-    struct termios new_termios;
-
-    // 現在の端末設定を保存
-    if (tcgetattr(STDIN_FILENO, &original_termios) == -1) {
-        perror("tcgetattr");
-        return -1;
-    }
-
-    new_termios = original_termios;
-
-    // カノニカルモードとエコーを無効化
-    new_termios.c_lflag &= ~(ICANON | ECHO);
-
-    // 入力がなくても read() がすぐに戻るようにする
-    new_termios.c_cc[VMIN] = 0;
-    new_termios.c_cc[VTIME] = 0;
-
-    // 端末設定を変更
-    if (tcsetattr(STDIN_FILENO, TCSANOW, &new_termios) == -1) {
-        perror("tcsetattr");
-        return -1;
-    }
-
-    return 0;
-}
-
-// 元の端末設定に戻す
-void finalize_input(void){
-    if (tcsetattr(STDIN_FILENO, TCSANOW, &original_termios) == -1) {
-        perror("tcsetattr");
-    }
-}
-
 Input get_input(void){
     Input input = {0};
 
-    ssize_t n = read(STDIN_FILENO, &input.key, 1);
+    char key = plat_poll_key();
 
-    if (n == 1) {
+    if (key > 0) {
         input.has_input = true;
+        input.key = key;
     }
 
     return input;
@@ -412,7 +361,7 @@ int main(void){
     struct timespec start;
     Input input;
 
-    initialize_input();
+    plat_init();
     initialize_game(&game);
     while (game.state == GAME_STATE_PLAYING) {
         clock_gettime(CLOCK_MONOTONIC, &start);
@@ -432,6 +381,6 @@ int main(void){
     }
 
     print_ending_message(&game);
-    finalize_input();
+    plat_shutdown();
     return 0;
 }
