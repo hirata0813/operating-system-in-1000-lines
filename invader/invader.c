@@ -322,11 +322,6 @@ bool game_clear(Game *game_ptr){
     return true;
 }
 
-long get_elapsed_time_ns(const struct timespec *start, const struct timespec *now) {
-    return (now->tv_sec - start->tv_sec) * 1000000000L
-         + (now->tv_nsec - start->tv_nsec);
-}
-
 Input get_input(void){
     Input input = {0};
 
@@ -358,13 +353,13 @@ void print_ending_message(Game *game_ptr){
 
 int main(void){
     Game game;
-    struct timespec start;
     Input input;
+    uint32_t start;
 
     plat_init();
     initialize_game(&game);
     while (game.state == GAME_STATE_PLAYING) {
-        clock_gettime(CLOCK_MONOTONIC, &start);
+        start = plat_get_time();
         // キー入力の待機
         input = get_input();
 
@@ -377,7 +372,7 @@ int main(void){
         // 描画
         draw(&game);
  
-        wait_for_next_frame(&start);
+        plat_wait_until(start + FRAME_TIME_MS);
     }
 
     print_ending_message(&game);

@@ -1,8 +1,7 @@
 #include <stdbool.h>
 #include <stdio.h>
-#include <time.h>
-#include <termios.h>
-#include <unistd.h>
+#include <stdint.h>
+#include "platform_linux.h"
 
 typedef struct {
     int x;
@@ -93,7 +92,7 @@ typedef struct {
 
 // フレームレート(fps)
 #define FRAME_RATE 20 // FRAME_TIME_MS の計算式的に，1000 より大きな値はセットできない(FRAME_TIME_MS が切り捨てにより0になるから)
-#define FRAME_TIME_NS (1000000000 / FRAME_RATE)
+#define FRAME_TIME_MS (1000 / FRAME_RATE)
 
 // スコア
 #define SCORE_PER_ENEMY 100
@@ -129,8 +128,3 @@ bool game_over(Game *game_ptr);
 bool game_clear(Game *game_ptr);
 void print_ending_message(Game *game_ptr);
 void print_other_message(Game *game_ptr);
-
-extern int plat_init(void);
-extern void plat_shutdown(void);
-extern void wait_for_next_frame(const struct timespec *start);
-extern int plat_poll_key(void);

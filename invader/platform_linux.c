@@ -1,18 +1,16 @@
 #include "platform_linux.h"
 
-// 次のフレーム処理までの時間調整(ポーリングで待機)
-void wait_for_next_frame(const struct timespec *start){
-    struct timespec now;
-    long elapsed_ns;
+// 次のフレーム処理までの待ち(ポーリングで待機)
+// 引数に渡した時刻に達するまで待ち続ける
+void plat_wait_until(uint32_t t_ms){
+    while ((plat_get_time() < t_ms)) {}
+}
 
-    while (1) {
-        clock_gettime(CLOCK_MONOTONIC, &now);
-        elapsed_ns = get_elapsed_time_ns(start, &now);
-
-        if (elapsed_ns >= FRAME_TIME_NS) {
-            break;
-        }
-    }
+// 現在時刻をmsオーダで返す
+uint32_t plat_get_time(void){
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return ts.tv_sec * 1000u + ts.tv_nsec / 1000000u;
 }
 
 static struct termios original_termios;
