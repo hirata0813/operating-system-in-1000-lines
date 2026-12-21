@@ -6,7 +6,7 @@ void initialize_game(Game *game_ptr){
 
     initialize_player(&game_ptr->player);
     initialize_enemy(&game_ptr->enemies);
-    // 弾の初期化
+    initialize_bullet(&game_ptr->bullet);
     game_ptr->state = GAME_STATE_PLAYING;
     set_border(&game_ptr->back);
     draw(game_ptr);
@@ -31,6 +31,13 @@ void initialize_enemy(EnemyGroup *enemies){
             enemies->alive[y][x] = true;
         }
     }
+}
+
+void initialize_bullet(Bullet *bullet){
+    bullet->coord.x = 0;
+    bullet->coord.y = 0;
+    bullet->exist = false;
+    bullet->symbol = BULLET_SYMBOL;
 }
 
 // バックバッファへのポインタと座標と書き込みたい文字を引数に取り，バックバッファの1要素を更新
@@ -175,14 +182,75 @@ void update(Game *game_ptr, Input *input){
                 game_ptr->state = GAME_STATE_QUIT;
                 break;
             case ' ':
+                if (!game_ptr->bullet.exist) {
+                    shot_bullet(game_ptr);
+                }
+                break;
             default:
                 break;
         }
     }
 
     // 条件付きで行う状態更新
+    if (game_ptr->bullet.exist && input->key != ' ') { // 弾が存在し，かつこのフレームでspaceが入力されていない
+        update_bullet_position(game_ptr);
+    }
+
+    // TODO: 敵に弾が当たったかどうかの判定
+    if (has_bullet_reached_top(game_ptr)) {
+        game_ptr->bullet.exist = false;
+    }
+
     // ゲーム状態の更新
     update_game_state(game_ptr);
+}
+
+// 弾をプレイヤの真上に用意(座標の初期化)
+void shot_bullet(Game *game_ptr){
+    game_ptr->bullet.coord.x = game_ptr->player.coord.x;
+    game_ptr->bullet.coord.y = game_ptr->player.coord.y - 1;
+    game_ptr->bullet.exist = true;
+}
+
+// 現在の弾の座標と一致する敵がいるか確認
+bool has_bullet_hit(Game *game_ptr){
+    // 弾の座標
+    int dx = bullet->coord.x - enemies->coord.x;
+    int dy = bullet->coord.y - enemies->coord.y;
+
+    if (dx < 0 || dy < 0) {
+        return false;
+    }
+
+    if (dx % ENEMY_INTERVAL_X != 0 ||
+        dy % ENEMY_INTERVAL_Y != 0) {
+        return false;
+    }
+
+    int col = dx / ENEMY_INTERVAL_X;
+    int row = dy / ENEMY_INTERVAL_Y;
+
+    if (col >= enemies->col || row >= enemies->row) {
+        return false;
+    }
+
+    if (!enemies->alive[row][col]) {
+        return false;
+    }
+
+    *hit_row = row;
+    *hit_col = col;
+
+    return true;
+}
+
+// 弾を上に動かす
+void update_bullet_position(Game *game_ptr){
+    game_ptr->bullet.coord.y--;
+}
+
+bool has_bullet_reached_top(Game *game_ptr){
+    return game_ptr->bullet.coord.y == 1;
 }
 
 void update_game_state(Game *game_ptr){
@@ -252,8 +320,7 @@ void wait_for_next_frame(const struct timespec *start){
 static struct termios original_termios;
 
 // 端末を即時入力モードにする
-int initialize_input(void)
-{
+int initialize_input(void){
     struct termios new_termios;
 
     // 現在の端末設定を保存
@@ -281,15 +348,13 @@ int initialize_input(void)
 }
 
 // 元の端末設定に戻す
-void finalize_input(void)
-{
+void finalize_input(void){
     if (tcsetattr(STDIN_FILENO, TCSANOW, &original_termios) == -1) {
         perror("tcsetattr");
     }
 }
 
-Input get_input(void)
-{
+Input get_input(void){
     Input input = {0};
 
     ssize_t n = read(STDIN_FILENO, &input.key, 1);

@@ -67,7 +67,7 @@ typedef struct {
     int row; // 敵の縦方向の配置数
     char symbol;
     X_Direction x_direction;
-    bool alive[ENEMY_WIDTH][ENEMY_HEIGHT];
+    bool alive[ENEMY_COL][ENEMY_ROW];
 } EnemyGroup;
 
 typedef struct {
@@ -86,7 +86,7 @@ typedef struct {
     char key;
 } Input;
 
-// 初期化用
+// プレイヤ，敵の初期位置
 #define PLAYER_INITIAL_X (WIDTH / 2)
 #define PLAYER_INITIAL_Y (HEIGHT - 2)
 #define ENEMY_INITIAL_X (WIDTH / 2)
@@ -101,6 +101,10 @@ void initialize_game(Game *game_ptr);
 void update(Game *game_ptr, Input *input);
 void update_game_state(Game *game_ptr);
 void update_enemygroup_position(EnemyGroup *enemies);
+void shot_bullet(Game *game_ptr);
+void update_bullet_position(Game *game_ptr);
+bool has_bullet_hit(Game *game_ptr);
+bool has_bullet_reached_top(Game *game_ptr);
 void draw(Game *game_ptr);
 void write_to_back_buffer(Game *game_ptr);
 void set_player(Buffer *back, Player *player);
@@ -113,6 +117,7 @@ void copy_back_to_front(Buffer *front, Buffer *back);
 void output_front_buffer(Buffer *front);
 void initialize_player(Player *player);
 void initialize_enemy(EnemyGroup *enemies);
+void initialize_bullet(Bullet *bullet);
 long get_elapsed_time_ns(const struct timespec *start, const struct timespec *now);
 void wait_for_next_frame(const struct timespec *start);
 int max_int(int a, int b);
