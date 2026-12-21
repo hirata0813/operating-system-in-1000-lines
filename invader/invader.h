@@ -1,5 +1,7 @@
+#ifndef INVADER_H
+#define INVADER_H
+
 #include <stdbool.h>
-#include <stdint.h>
 
 typedef struct {
     int x;
@@ -126,13 +128,4 @@ bool game_clear(Game *game_ptr);
 void print_ending_message(Game *game_ptr);
 void print_other_message(Game *game_ptr);
 
-
-extern int plat_init(void);
-extern void plat_shutdown(void);
-extern int plat_poll_key(void);
-extern void plat_wait_until(uint32_t t_ms);
-extern uint32_t plat_get_time();
-extern void plat_draw(Game *game_ptr);
-extern void plat_print_ending_message(Game *game_ptr);
-extern void plat_print_other_message(Game *game_ptr);
-extern void plat_clear_screen();
+#endif // INVADER_H

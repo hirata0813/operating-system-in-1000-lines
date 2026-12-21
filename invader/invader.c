@@ -1,4 +1,5 @@
 #include "invader.h"
+#include "platform.h"
 
 void initialize_game(Game *game_ptr){
     game_ptr->player.coord.x = 10;

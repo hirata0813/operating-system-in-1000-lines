@@ -1,4 +1,8 @@
-#include "platform_linux.h"
+#include "platform.h"
+#include <termios.h>
+#include <time.h>
+#include <stdio.h>
+#include <unistd.h>
 
 // 次のフレーム処理までの待ち(ポーリングで待機)
 // 引数に渡した時刻に達するまで待ち続ける
