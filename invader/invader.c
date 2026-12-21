@@ -1,4 +1,5 @@
 #include "invader.h"
+#include <stdio.h>
 
 void initialize_game(Game *game_ptr){
     game_ptr->player.coord.x = 10;
@@ -8,6 +9,7 @@ void initialize_game(Game *game_ptr){
     initialize_enemy(&game_ptr->enemies);
     initialize_bullet(&game_ptr->bullet);
     game_ptr->state = GAME_STATE_PLAYING;
+    game_ptr->score = 0;
     set_border(&game_ptr->back);
     draw(game_ptr);
 }
@@ -139,8 +141,11 @@ void draw(Game *game_ptr){
     write_to_back_buffer(game_ptr);
     copy_back_to_front(&game_ptr->back, &game_ptr->front);
     output_front_buffer(&game_ptr->front);
+    print_other_message(game_ptr);
+}
 
-    // TODO: スコア，操作方法の描画
+void print_other_message(Game *game_ptr){
+    printf("a/d: Move | q: Quit | space: Shot | Score: %d\n", game_ptr->score);
 }
 
 int max_int(int a, int b) {
@@ -201,6 +206,7 @@ void update(Game *game_ptr, Input *input){
     if (game_ptr->bullet.exist && has_bullet_hit(game_ptr, &hit_row, &hit_col)) {
         game_ptr->enemies.alive[hit_row][hit_col] = false;
         game_ptr->bullet.exist = false;
+        game_ptr->score += SCORE_PER_ENEMY;
     }
 
     if (game_ptr->bullet.exist && has_bullet_reached_top(game_ptr)) {
@@ -267,15 +273,16 @@ void update_bullet_position(Game *game_ptr){
 }
 
 bool has_bullet_reached_top(Game *game_ptr){
-    return game_ptr->bullet.coord.y == 1;
+    return game_ptr->bullet.coord.y < 1;
 }
 
 void update_game_state(Game *game_ptr){
     if (game_over(game_ptr)) {
         game_ptr->state = GAME_STATE_GAME_OVER;
-        return;
+    }else if (game_clear(game_ptr)) {
+        game_ptr->state = GAME_STATE_CLEARED;
     }
-    // TODO: ゲームクリアの場合の分岐も入れる
+    return;
 }
 
 // いずれかの敵のy座標がプレイヤのy座標と一致したらゲームオーバ
@@ -389,7 +396,7 @@ void print_ending_message(Game *game_ptr){
             printf("GAME OVER!!\n");
             break;
         case GAME_STATE_CLEARED:
-            printf("GAME CLEAR!!\n"); // TODO: スコアも出す
+            printf("GAME CLEAR!!\n");
             break;
         case GAME_STATE_QUIT:
             printf("Quit invader.\n");

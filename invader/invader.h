@@ -36,11 +36,11 @@ typedef struct {
 
 // 敵グループの領域
 // 実際に敵が何匹ずつ並んでいるか
-#define ENEMY_COL  6 // 横(x軸)
+#define ENEMY_COL  3 // 横(x軸)
 #define ENEMY_ROW  3 // 縦(y軸)
 
 // 敵同士の間隔
-#define ENEMY_INTERVAL_X 2
+#define ENEMY_INTERVAL_X 1
 #define ENEMY_INTERVAL_Y 2
 
 // 敵グループの縦横領域
@@ -93,8 +93,11 @@ typedef struct {
 #define ENEMY_INITIAL_Y (1)
 
 // フレームレート(fps)
-#define FRAME_RATE 10 // FRAME_TIME_MS の計算式的に，1000 より大きな値はセットできない(FRAME_TIME_MS が切り捨てにより0になるから)
+#define FRAME_RATE 20 // FRAME_TIME_MS の計算式的に，1000 より大きな値はセットできない(FRAME_TIME_MS が切り捨てにより0になるから)
 #define FRAME_TIME_NS (1000000000 / FRAME_RATE)
+
+// スコア
+#define SCORE_PER_ENEMY 100
 
 // プロトタイプ宣言
 void initialize_game(Game *game_ptr);
@@ -127,3 +130,4 @@ int min_int(int a, int b);
 bool game_over(Game *game_ptr);
 bool game_clear(Game *game_ptr);
 void print_ending_message(Game *game_ptr);
+void print_other_message(Game *game_ptr);
