@@ -15,7 +15,6 @@ typedef struct {
 
 typedef struct {
     Coord coord;
-    bool shooting;
     char symbol;
 } Player;
 

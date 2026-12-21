@@ -17,7 +17,6 @@ void initialize_game(Game *game_ptr){
 void initialize_player(Player *player){
     player->coord.x = PLAYER_INITIAL_X;
     player->coord.y = PLAYER_INITIAL_Y;
-    player->shooting = false;
     player->symbol = PLAYER_SYMBOL;
 }
 
@@ -28,8 +27,8 @@ void initialize_enemy(EnemyGroup *enemies){
     enemies->row = ENEMY_ROW;
     enemies->symbol = ENEMY_SYMBOL;
     enemies->x_direction = DIRECTION_RIGHT;
-    for (int y = 0; y < ENEMY_ROW; y++) {
-        for (int x = 0; x < ENEMY_COL; x++) {
+    for (int y = 0; y < enemies->row; y++) {
+        for (int x = 0; x < enemies->col; x++) {
             enemies->alive[y][x] = true;
         }
     }
@@ -82,8 +81,8 @@ void set_player(Buffer *back, Player *player){
 
 // バックバッファに敵要素をセット
 void set_enemy(Buffer *back, EnemyGroup *enemies){
-    for (int row = 0; row < ENEMY_ROW; row++) {
-        for (int col = 0; col < ENEMY_COL; col++) {
+    for (int row = 0; row < enemies->row; row++) {
+        for (int col = 0; col < enemies->col; col++) {
             if (!enemies->alive[row][col]) {
                 continue;
             }
@@ -174,6 +173,7 @@ void update_enemygroup_position(EnemyGroup *enemies){
 void update(Game *game_ptr, Input *input){
     // 常に行う状態更新
     update_enemygroup_position(&game_ptr->enemies);
+    bool shot_this_frame = false;
     // キー入力に対する状態更新
     if (input->has_input) {
         switch (input->key) {
@@ -189,6 +189,7 @@ void update(Game *game_ptr, Input *input){
             case ' ':
                 if (!game_ptr->bullet.exist) {
                     shot_bullet(game_ptr);
+                    shot_this_frame = true;
                 }
                 break;
             default:
@@ -197,7 +198,7 @@ void update(Game *game_ptr, Input *input){
     }
 
     // 条件付きで行う状態更新
-    if (game_ptr->bullet.exist && input->key != ' ') { // 弾が存在し，かつこのフレームでspaceが入力されていない
+    if (game_ptr->bullet.exist && !shot_this_frame) { // 弾が存在し，かつこのフレームでspaceが入力されていない
         update_bullet_position(game_ptr);
     }
 
@@ -289,14 +290,14 @@ void update_game_state(Game *game_ptr){
 bool game_over(Game *game){
     EnemyGroup *enemies = &game->enemies;
 
-    for (int row = 0; row < ENEMY_ROW; row++) {
+    for (int row = 0; row < enemies->row; row++) {
         int enemy_y = enemies->coord.y + row * ENEMY_INTERVAL_Y;
 
         if (enemy_y != game->player.coord.y) {
             continue;
         }
 
-        for (int col = 0; col < ENEMY_COL; col++) {
+        for (int col = 0; col < enemies->col; col++) {
             if (enemies->alive[row][col]) {
                 return true;
             }
@@ -308,11 +309,11 @@ bool game_over(Game *game){
 
 // すべての敵が撃破されていればゲームクリア
 bool game_clear(Game *game_ptr){
-    EnemyGroup *group = &game_ptr->enemies;
+    EnemyGroup *enemies = &game_ptr->enemies;
 
-    for (int row = 0; row < ENEMY_ROW; row++) {
-        for (int col = 0; col < ENEMY_COL; col++) {
-            if (group->alive[row][col]) {
+    for (int row = 0; row < enemies->row; row++) {
+        for (int col = 0; col < enemies->col; col++) {
+            if (enemies->alive[row][col]) {
                 return false;
             }
         }
