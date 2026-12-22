@@ -15,6 +15,8 @@ KSRCS="kernel/kernel.c kernel/sbi.c kernel/trap.c kernel/timer.c \
        kernel/memory.c kernel/process.c kernel/virtio.c kernel/fs.c \
        kernel/uart.c kernel/plic.c ringbuffer.c common.c"
 
+ISRCS="invader/invader.c invader/platform_myos.c"
+
 # シェルをビルド
 $CC $CFLAGS -Wl,-Tuser.ld -Wl,-Map=shell.map -o shell.elf shell.c user.c common.c # シェルを ELF 形式でビルド
 $OBJCOPY --set-section-flags .bss=alloc,contents -O binary shell.elf shell.bin # ELF を生バイナリ(ベースアドレスから実際にメモリに展開される内容)に変換
@@ -25,9 +27,14 @@ $CC $CFLAGS -Wl,-Tuser.ld -Wl,-Map=hello.map -o hello.elf hello.c user.c common.
 $OBJCOPY --set-section-flags .bss=alloc,contents -O binary hello.elf hello.bin
 $OBJCOPY -Ibinary -Oelf32-littleriscv hello.bin hello.bin.o
 
+# invader をビルド
+$CC $CFLAGS -Wl,-Tuser.ld -Wl,-Map=invader.map -o invader.elf $ISRCS user.c common.c
+$OBJCOPY --set-section-flags .bss=alloc,contents -O binary invader.elf invader.bin
+$OBJCOPY -Ibinary -Oelf32-littleriscv invader.bin invader.bin.o
+
 # カーネルをビルド
 $CC $CFLAGS -Wl,-Tkernel.ld -Wl,-Map=kernel.map -o kernel.elf \
-    $KSRCS shell.bin.o hello.bin.o
+    $KSRCS shell.bin.o hello.bin.o invader.bin.o
 
 (cd disk && tar cf ../disk.tar --format=ustar *.txt)
 
