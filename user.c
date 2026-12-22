@@ -19,6 +19,11 @@ int getchar(void) {
     return ch;
 }
 
+// getchar の即返るバージョン(未読文字1文字 or -1)
+int try_getchar(void) {
+    return syscall(SYS_GETCHAR, 0, 0, 0);
+}
+
 __attribute__((noreturn)) void exit(void) {
     syscall(SYS_EXIT, 0, 0, 0);
     for (;;);
