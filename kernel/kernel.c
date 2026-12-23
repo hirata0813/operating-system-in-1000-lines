@@ -1,11 +1,6 @@
 #include "kernel.h"
 #include "common.h"
 
-extern char __bss[], __bss_end[], __stack_top[]; // リンカスクリプトで定義されているシンボル
-extern char _binary_shell_bin_start[], _binary_shell_bin_size[]; // shell.bin.o に入っているシンボル
-extern char _binary_hello_bin_start[], _binary_hello_bin_size[];
-extern char _binary_invader_bin_start[], _binary_invader_bin_size[];
-
 void delay(void) {
     for (int i = 0; i < 30000000; i++)
         __asm__ __volatile__("nop"); // 何もしない命令
@@ -38,8 +33,6 @@ void kernel_main(void) {
     // UART デバイスのレジスタを読み書きできるか確認
 
     struct process* shell_proc = create_process(_binary_shell_bin_start, (size_t) _binary_shell_bin_size);
-    //struct process* hello_proc = create_process(_binary_hello_bin_start, (size_t) _binary_hello_bin_size);
-    struct process* invader_proc = create_process(_binary_invader_bin_start, (size_t) _binary_invader_bin_size);
     current_proc = shell_proc;
 
     // カレントプロセスをシェルとして，yield()を使わず直接シェルへ切り替える

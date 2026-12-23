@@ -172,6 +172,11 @@ extern struct process *idle_proc;    // アイドルプロセス
 extern struct process procs[PROCS_MAX];
 extern char __free_ram[], __free_ram_end[];
 extern RingBuffer uart_buffer;
+extern char __bss[], __bss_end[], __stack_top[]; // リンカスクリプトで定義されているシンボル
+extern char _binary_shell_bin_start[], _binary_shell_bin_size[]; // shell.bin.o に入っているシンボル
+extern char _binary_hello_bin_start[], _binary_hello_bin_size[];
+extern char _binary_invader_bin_start[], _binary_invader_bin_size[];
+
 
 // ページテーブルの個数(本来は，リンカスクリプト内のシンボル __free_ram，__free_ram_end から計算すべきだが，これらはコンパイル時には値が決まらないため，あえて固定値で計算
 #define TOTAL_PAGES  (64 * 1024 * 1024) / PAGE_SIZE
