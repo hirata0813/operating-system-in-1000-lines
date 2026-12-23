@@ -33,3 +33,5 @@ void printf(const char *fmt, ...);
 #define SYS_READFILE  4
 #define SYS_WRITEFILE 5
 #define SYS_GETTIME 6
+#define SYS_SPAWN 7
+#define SYS_WAITPID 8

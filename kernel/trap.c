@@ -141,6 +141,20 @@ void handle_sti() {
 
 void handle_syscall(struct trap_frame *f) {
     switch (f->a3) {
+        case SYS_WAITPID:
+            int pid = f->a0;
+            if (procs[pid - 1].state == PROC_EXITED) {
+                procs[pid - 1].state = PROC_UNUSED;
+                f->a0 = 0;
+            }else {
+                yield();
+                f->a0 = -1;
+            }
+            break;
+        case SYS_SPAWN:
+            struct process* invader_proc = create_process(_binary_invader_bin_start, (size_t) _binary_invader_bin_size);
+            f->a0 = invader_proc->pid;
+            break;
         case SYS_EXIT:
             printf("process %d exited\n", current_proc->pid);
             current_proc->state = PROC_EXITED;

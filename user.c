@@ -3,6 +3,15 @@
 extern char __stack_top[];
 
 // システムコールラッパ
+void waitpid(int pid) {
+    while (syscall(SYS_WAITPID, pid, 0, 0) < 0){
+    }
+}
+
+int spawn() {
+    return syscall(SYS_SPAWN, 0, 0, 0);
+}
+
 uint32_t get_time() {
     return syscall(SYS_GETTIME, 0, 0, 0);
 }

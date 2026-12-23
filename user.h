@@ -3,6 +3,8 @@
 
 // プロトタイプ宣言
 __attribute__((noreturn)) void exit(void);
+void waitpid(int pid);
+int spawn();
 void putchar(char ch);
 uint32_t get_time();
 int try_getchar(void);
